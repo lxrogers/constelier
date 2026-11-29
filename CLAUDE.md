@@ -12,8 +12,8 @@ What the owner is going for, written down from the homepage work in November 202
 
 ### The feel
 - Warm, soft and quiet, closer to a wellness or fine-jewelry brand than a storefront. The stated reference for the homepage layout is ouraring.com. A white, bold-sans, sportswear-style storefront was tried first and dropped.
-- One look only: the cream theme. Page `#f6f1ea`, warm charcoal ink `#3a3834` (never pure black), hairlines in a slightly darker cream. The dark, night and mono themes were tried and abandoned; do not bring them back unasked.
-- The gold is the only strong colour on the page, and it comes from the pendant itself. (Reading: no accent colours competing with it.)
+- The site has two looks. The cream theme came first: page `#f6f1ea`, warm charcoal ink `#3a3834` (never pure black), hairlines in a slightly darker cream. A dark theme with the pendant in silver was added in November 2026 and made the default the same day; a switch in each nav goes between them (see "Themes" below). The earlier night and mono themes were tried and abandoned; do not bring them back unasked.
+- The gold is the only strong colour on the page, and it comes from the pendant itself. (Reading: no accent colours competing with it. In the dark theme the same goes for the silver.)
 - Type: Instrument Serif for headlines (it replaced Moulin), light and in sentence case; Graphik for body and controls; the CONSTELIER wordmark in Bodoni Moda caps. No uppercase shouting, no heavy weights.
 
 ### Pictures
@@ -62,6 +62,12 @@ The project has two parallel entry points for the same core logic:
 - `src/app/chart/page.tsx` renders the `NatalChart` component (`src/app/chart/NatalChart.tsx`), which drives the chart engine.
 - `src/lib/horoscope.ts` re-exports from the root `horoscope-bundle.js`.
 - Tailwind CSS v4 via `@tailwindcss/postcss`. Graphik is in `public/fonts/`; Instrument Serif (headlines) and Bodoni Moda (wordmark) load through `next/font` in `src/app/layout.tsx`.
+
+### Themes
+- Dark is the default: `data-theme="dark"` on `<html>`, set before first paint unless the visitor chose cream (`src/lib/theme.ts`). Cream is the absence of that attribute. `ThemeToggle` (`src/hooks/useTheme.ts`) switches and remembers the choice in localStorage. `/admin`, `/lab` and `/prototypes` stay cream.
+- Stylesheets keep the cream colour in place as the fallback of a dark-only variable: `color: var(--dk-ink, #2c2c2c)`. `src/styles/dark-theme.css` is the one place those variables, the `--chart-*` colours and the metal (`--pendant-metal`, silver) are set. Write new colours the same way.
+- The chart engine re-reads its colours and the metal when the theme changes. The hero's neighbour pictures exist once per theme (`public/hero/grid/` and `grid-dark/`); retake each at `/?grid=1` with that theme on.
+- The homepage photographs are of gold pendants in both themes.
 
 ### Pendant settings and the lab (`/lab`)
 - `src/config/pendant-params.ts` defines every tunable setting (range, group, label). `src/config/pendant-defaults.json` holds the saved defaults that both `/chart` and `/lab` start from.

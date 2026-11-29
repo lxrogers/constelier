@@ -16,7 +16,7 @@
   align-items: center;
   padding: 8px;
   border-radius: 16px;
-  background: var(--surface-glass, rgba(255, 255, 255, 0.82));
+  background: var(--surface-glass, rgba(var(--dk-surface-rgb, 255, 255, 255), 0.82));
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
 }
@@ -27,14 +27,14 @@
   gap: 4px;
   padding: 4px;
   border-radius: 999px;
-  border: 1px solid var(--line, #e2dccf);
+  border: 1px solid var(--line, var(--dk-line, #e2dccf));
 }
 
 .outline-seg-btn {
   appearance: none;
   border: 0;
   background: transparent;
-  color: var(--ink-2, #7a7568);
+  color: var(--ink-2, var(--dk-ink-4, #7a7568));
   font: inherit;
   font-size: 14px;
   letter-spacing: 0.02em;
@@ -44,10 +44,10 @@
   transition: background 0.2s, color 0.2s;
   -webkit-tap-highlight-color: transparent;
 }
-.outline-seg-btn:hover { color: var(--ink, #3a3630); }
+.outline-seg-btn:hover { color: var(--ink, var(--dk-ink-2, #3a3630)); }
 .outline-seg-btn.active {
-  background: var(--btn, #1f1d1a);
-  color: var(--btn-ink, #fff);
+  background: var(--btn, var(--dk-btn, #1f1d1a));
+  color: var(--btn-ink, var(--dk-btn-ink, #fff));
 }
 
 .outline-note {
@@ -69,7 +69,7 @@
 .outline-float .outline-liquidity { width: 280px; }
 .outline-liquidity-end {
   font-size: 10px;
-  color: var(--ink-3, #8b8375);
+  color: var(--ink-3, var(--dk-ink-4, #8b8375));
   text-transform: uppercase;
   letter-spacing: 0.16em;
 }
@@ -87,12 +87,12 @@
 .outline-liquidity input[type='range']::-webkit-slider-runnable-track {
   height: 2px;
   border-radius: 1px;
-  background: linear-gradient(to right, var(--gold) 0 var(--fill), var(--line-strong, #e2dccf) var(--fill) 100%);
+  background: linear-gradient(to right, var(--gold) 0 var(--fill), var(--line-strong, var(--dk-line, #e2dccf)) var(--fill) 100%);
 }
 .outline-liquidity input[type='range']::-moz-range-track {
   height: 2px;
   border-radius: 1px;
-  background: var(--line-strong, #e2dccf);
+  background: var(--line-strong, var(--dk-line, #e2dccf));
 }
 .outline-liquidity input[type='range']::-moz-range-progress {
   height: 2px;

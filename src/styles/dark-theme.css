@@ -1,0 +1,118 @@
+/* The dark theme: the same site at night, with the pendant in silver. It is
+   what visitors get unless they switch to cream (see lib/theme.ts). It is on
+   when <html> has data-theme="dark"; without that nothing here applies and
+   the page is the cream theme.
+
+   The stylesheets write the cream colours in place, as the fallback of a
+   --dk-* variable: color: var(--dk-ink, #2c2c2c). Those variables exist only
+   here, so the cream theme never reads them. */
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  /* Grounds, from the page up to things that sit on it. */
+  --dk-page: #1b1a18;
+  --dk-page-rgb: 27, 26, 24;
+  --dk-bar: #201f1d;
+  --dk-surface: #252422;
+  --dk-tile: #292826;
+  --dk-field: #2f2d2a;
+  --dk-hover: #35332f;
+  --dk-surface-rgb: 37, 36, 34;
+  --dk-field-rgb: 47, 45, 42;
+  /* A wash of ink over a ground (segmented controls, dots). */
+  --dk-tint-rgb: 245, 240, 230;
+
+  /* Ink, strongest first. */
+  --dk-ink: #f1eee8;
+  --dk-ink-2: #e3dfd7;
+  --dk-ink-3: #beb9af;
+  --dk-ink-4: #99948b;
+  --dk-ink-5: #6e6a64;
+
+  --dk-line: #46443f;
+  --dk-line-soft: #33312e;
+  --dk-line-rgb: 70, 68, 63;
+  --dk-focus: #a39f97;
+  --dk-error: #ea9482;
+  --dk-accent: #dcdcd8;
+  --dk-glow: rgba(236, 236, 232, 0.28);
+
+  /* The main button turns over: light on the dark page. */
+  --dk-btn: #ece8e1;
+  --dk-btn-hover: #ffffff;
+  --dk-btn-ink: #1b1a18;
+
+  /* The metal is silver, so the accents that echo it are too. */
+  --gold: #cfcfcb;
+  --gold-hi: #f2f2ef;
+  --gold-deep: #9c9c98;
+
+  /* The 3D pendant (read by chart-engine): silver, kept a step below white so its flat face reads as metal, and a shadow that darkens the dark page. */
+  --pendant-metal: #cdd0d4;
+  --pendant-shade: #000000;
+
+  /* The 2D chart (read by chart-engine). */
+  --chart-paper: #1b1a18;
+  --chart-ring: #8d8880;
+  --chart-ring-inner: #7d7972;
+  --chart-label: #b5b0a7;
+  --chart-tick: #a39f97;
+  --chart-glyph: #ece8e1;
+  --chart-glyph-hi: #ffffff;
+  --chart-aspect: #ece8e1;
+  --chart-aspect-hi: #ffffff;
+  --chart-angle: #a8a39a;
+  --chart-angle-2: #8a867f;
+  --chart-angle-text: #d6d2ca;
+  --chart-outline: #a8a39a;
+  --chart-dot: #d0d0cc;
+  --chart-hover: rgba(255, 255, 255, 0.3);
+  --chart-hover-fg: rgba(20, 20, 20, 0.75);
+  --chart-band: rgba(236, 232, 225, 0.08);
+  --chart-glow: rgba(255, 255, 255, 0.22);
+  --chart-glow-2: rgba(220, 220, 216, 0.1);
+  --chart-glow-3: rgba(220, 220, 216, 0);
+  --chart-mark: #dcdcd8;
+  --chart-mark-text: #ffffff;
+  --chart-line: #ece8e1;
+}
+
+/* Pages built on .theme-paper (bag, order, policies, the pendant page). */
+:root[data-theme='dark'] .theme-paper {
+  --bg: #1b1a18;
+  --bg-2: #201f1d;
+  --surface: #252422;
+  --surface-glass: rgba(37, 36, 34, 0.86);
+  --ink: #f1eee8;
+  --ink-2: #a8a39a;
+  --ink-3: #7d7972;
+  --line: #33312e;
+  --line-strong: #46443f;
+  --accent: #c9c9c5;
+  --accent-ink: #1b1a18;
+  --btn: #ece8e1;
+  --btn-ink: #1b1a18;
+  --chart-paper: #1b1a18;
+  --chart-hover: rgba(255, 255, 255, 0.3);
+  --chart-hover-fg: rgba(20, 20, 20, 0.75);
+  --chart-aspect-hi: #ffffff;
+  --chart-glyph-hi: #ffffff;
+  color-scheme: dark;
+}
+
+/* The homepage. Its footer was already dark; it goes a step darker so it still reads as its own band. */
+:root[data-theme='dark'] .halo {
+  --bg: #1b1a18;
+  --tile: #292826;
+  --ink: #ece8e1;
+  --ink-2: #a39e95;
+  --line: #383632;
+  --dark: #121110;
+  --dark-2: #1f1e1c;
+  --btn: #ece8e1;
+  --btn-ink: #1b1a18;
+}
+
+/* Highlighted blanks in the policy drafts keep their pale grounds, so their text stays dark. */
+:root[data-theme='dark'] :is(.legal-fill, .legal-confirm) { color: #2c2c2c; }

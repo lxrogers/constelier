@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import BagLink from '@/components/BagLink';
+import ThemeToggle from '@/components/ThemeToggle';
 import { BRAND, LogoMark } from '@/components/Logo';
 import './site-nav.css';
 
@@ -12,7 +13,10 @@ export default function SiteNav() {
         <LogoMark className="logo-icon" size={30} />
         <span className="logo-text">{BRAND}</span>
       </Link>
-      <BagLink />
+      <div className="site-nav-end">
+        <ThemeToggle />
+        <BagLink />
+      </div>
     </nav>
   );
 }

@@ -4,14 +4,14 @@
 
 body:has(.chart-page) {
   font-family: 'Graphik Web', system-ui, sans-serif;
-  background-color: #f5f0e6;
+  background-color: var(--dk-page, #f5f0e6);
   background-image:
     linear-gradient(rgba(170,162,148,0.18) 0.5px, transparent 0.5px),
     linear-gradient(90deg, rgba(170,162,148,0.18) 0.5px, transparent 0.5px),
     linear-gradient(rgba(180,172,158,0.10) 0.5px, transparent 0.5px),
     linear-gradient(90deg, rgba(180,172,158,0.10) 0.5px, transparent 0.5px);
   background-size: 100px 100px, 100px 100px, 20px 20px, 20px 20px;
-  color: #2c2c2c;
+  color: var(--dk-ink, #2c2c2c);
 }
 
 nav.site-nav {
@@ -26,7 +26,7 @@ nav.site-nav .logo {
   font-variation-settings: var(--wordmark-opsz);
   font-size: 20px;
   line-height: 1;
-  color: #3a3630;
+  color: var(--dk-ink-2, #3a3630);
   display: flex;
   align-items: center;
   gap: 14px;
@@ -40,13 +40,19 @@ nav.site-nav .logo-text {
   letter-spacing: var(--track-wordmark);
   margin-right: calc(-1 * var(--track-wordmark));
 }
-nav.site-nav .nav-bag {
+nav.site-nav .site-nav-end {
   margin-left: auto;
   margin-right: 5%;
   display: flex;
   align-items: center;
+  gap: 12px;
+  color: var(--dk-ink-2, #3a3630);
+}
+nav.site-nav .nav-bag {
+  display: flex;
+  align-items: center;
   gap: 6px;
-  color: #3a3630;
+  color: var(--dk-ink-2, #3a3630);
   text-decoration: none;
   font-size: 14px;
 }
@@ -55,8 +61,8 @@ nav.site-nav .nav-bag-count {
   height: 20px;
   padding: 0 6px;
   border-radius: 10px;
-  background: #2c2c2c;
-  color: white;
+  background: var(--dk-btn, #2c2c2c);
+  color: var(--dk-btn-ink, white);
   font-size: 11px;
   font-weight: 500;
   display: inline-flex;

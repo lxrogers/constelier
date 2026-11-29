@@ -82,6 +82,8 @@ export class HeroDirector {
   private seen = true;        // whether any of the hero is on screen
   private shown = false;      // whether a frame has been drawn yet
   private watch: IntersectionObserver;
+  private themeWatch: MutationObserver;
+  private gridTurn = 0;       // which request for the neighbours' pictures is the latest
   onSky: (sky: Sky) => void = () => {};
   onChange: (index: number) => void = () => {};   // called just before the engine is given the next sky
   onReady: () => void = () => {};   // called once, after the first frame is drawn
@@ -106,8 +108,21 @@ export class HeroDirector {
     this.traced.object.visible = true;   // the paper and its chart, before any pendant exists
     canvas2d.addEventListener('aspects-updated', this.onLines);
     this.pitch = 2 * engine.chartHalf() * GRID_GAP;
-    loadGrid().then((grid) => { if (!grid) return; if (!this.raf) { grid.dispose(); return; } this.grid = grid; this.traced.setGrid(grid, 0); });
+    this.takeGrid();
+    // The neighbours' pictures are per theme: fetch the other set when the theme changes.
+    this.themeWatch = new MutationObserver(() => this.takeGrid());
+    this.themeWatch.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
     this.raf = requestAnimationFrame(this.tick);
+  }
+
+  private takeGrid() {
+    const turn = ++this.gridTurn;
+    loadGrid().then((grid) => {
+      if (!this.raf || turn !== this.gridTurn) { grid?.dispose(); return; }
+      this.grid?.dispose();
+      this.grid = grid;
+      this.traced.setGrid(grid, 0);
+    });
   }
 
   // The engine says so when the planets have landed and the lines start to draw.
@@ -245,6 +260,7 @@ export class HeroDirector {
     cancelAnimationFrame(this.raf);
     this.raf = 0;
     this.watch.disconnect();
+    this.themeWatch.disconnect();
     this.viewer.setQuality(1);
     this.traced.setGrid(null, 0);
     this.grid?.dispose();

@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import { Bodoni_Moda, Instrument_Serif } from 'next/font/google';
 import SiteAnalytics from '@/components/SiteAnalytics';
+import { THEME_SCRIPT } from '@/lib/theme';
 import '@/styles/globals.css';
 
 // Wordmark face: Bodoni Moda (variable, with optical size). globals.css sets
@@ -56,7 +57,11 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${wordmarkFont.variable} ${serifFont.variable}`}>
+    <html lang="en" className={`${wordmarkFont.variable} ${serifFont.variable}`} suppressHydrationWarning>
+      <head>
+        {/* Puts a saved dark theme on <html> before anything is painted. */}
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      </head>
       <body>
         {children}
         <SiteAnalytics />

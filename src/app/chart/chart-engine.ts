@@ -57,11 +57,11 @@ const ASPECT_VERBS: Record<string, string> = {
 };
 
 const ASPECT_STYLES = {
-  conjunction: { color: '#2c2c2c', width: 1.2, dash: [],     opacity: 0.5 },
-  sextile:     { color: '#2c2c2c', width: 0.8, dash: [4, 4], opacity: 0.5 },
-  square:      { color: '#2c2c2c', width: 1.2, dash: [],     opacity: 0.35 },
-  trine:       { color: '#2c2c2c', width: 1.2, dash: [],     opacity: 0.5 },
-  opposition:  { color: '#2c2c2c', width: 1.5, dash: [],     opacity: 0.35 },
+  conjunction: { width: 1.2, dash: [],     opacity: 0.5 },
+  sextile:     { width: 0.8, dash: [4, 4], opacity: 0.5 },
+  square:      { width: 1.2, dash: [],     opacity: 0.35 },
+  trine:       { width: 1.2, dash: [],     opacity: 0.5 },
+  opposition:  { width: 1.5, dash: [],     opacity: 0.35 },
 };
 
 const MONTH_ABBR = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
@@ -1003,6 +1003,23 @@ export function initChartEngine(canvas: HTMLCanvasElement, canvas3d: HTMLCanvasE
     chartOpacity = v / 100;
     if (displayState) drawChartState(displayState);
   });
+  // The metal's colour, the paper it lies on and the shadow it throws on the
+  // page come from the theme: --pendant-metal and --pendant-shade on the
+  // chart wrapper (gold and a warm shadow unless a theme says otherwise), and
+  // the chart's own paper.
+  function applyMetal() {
+    if (!pendantViewer) return;
+    const cs = getComputedStyle(canvas.parentElement || canvas), traced = pendantViewer.traced;
+    try {
+      traced.setGold(cs.getPropertyValue('--pendant-metal').trim() || null);
+      traced.setShade(cs.getPropertyValue('--pendant-shade').trim() || null);
+      traced.setPaper(T.paper);
+    } catch {}
+    const rough = parseFloat(cs.getPropertyValue('--pendant-roughness'));
+    traced.setRoughness(Number.isFinite(rough) ? rough : P.roughness);
+    pendantViewer.renderOnce();
+  }
+
   function applyHdri() {
     if (!pendantViewer) return;
     pendantViewer.traced.setEnvRotation(P.hdriRx, P.hdriRy);
@@ -1046,6 +1063,8 @@ export function initChartEngine(canvas: HTMLCanvasElement, canvas3d: HTMLCanvasE
     aspectHi: '#2c2c2c', angle: '#5a524a', angle2: '#7a7268', angleText: '#3a3630',
     outline: '#5a524a', dot: '#c9a227', hover: 'rgba(0,0,0,0.4)', hoverFg: 'rgba(255,255,255,0.8)',
     hoverWidth: '30', dim: '0.3',
+    band: 'rgba(110, 102, 92, 0.09)', glow: 'rgba(255, 250, 238, 0.95)', glow2: 'rgba(240, 214, 150, 0.45)', glow3: 'rgba(240, 214, 150, 0)',
+    mark: '#a07a26', markText: '#8a6416', line: '#2c2a26',
   };
   const THEME_VARS = {
     paper: '--chart-paper', ring: '--chart-ring', ringInner: '--chart-ring-inner', label: '--chart-label',
@@ -1053,6 +1072,9 @@ export function initChartEngine(canvas: HTMLCanvasElement, canvas3d: HTMLCanvasE
     aspectHi: '--chart-aspect-hi', angle: '--chart-angle', angle2: '--chart-angle-2', angleText: '--chart-angle-text',
     outline: '--chart-outline', dot: '--chart-dot', hover: '--chart-hover', hoverFg: '--chart-hover-fg',
     hoverWidth: '--chart-hover-width', dim: '--chart-dim',
+    // The reading: the band behind a focused sign, the glow, tick and glyph of a planet being read, and the line being read.
+    band: '--chart-band', glow: '--chart-glow', glow2: '--chart-glow-2', glow3: '--chart-glow-3',
+    mark: '--chart-mark', markText: '--chart-mark-text', line: '--chart-line',
   };
   let T = { ...THEME_DEFAULTS };
   function readTheme() {
@@ -1069,7 +1091,7 @@ export function initChartEngine(canvas: HTMLCanvasElement, canvas3d: HTMLCanvasE
   }
   readTheme();
   // Re-read when the page swaps theme (class or data-theme on <html>/<body>).
-  const themeObserver = new MutationObserver(() => { readTheme(); if (displayState) drawChartState(displayState); });
+  const themeObserver = new MutationObserver(() => { readTheme(); applyMetal(); if (displayState) drawChartState(displayState); });
   themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['class', 'data-theme'] });
   themeObserver.observe(document.body, { attributes: true, attributeFilter: ['class', 'data-theme'] });
 
@@ -1165,7 +1187,7 @@ export function initChartEngine(canvas: HTMLCanvasElement, canvas3d: HTMLCanvasE
       ctx.arc(CX, CY, OUTER_R + 34, a0, a1, a1 < a0);
       ctx.arc(CX, CY, ASPECT_R, a1, a0, a1 >= a0);
       ctx.closePath();
-      ctx.fillStyle = 'rgba(110, 102, 92, 0.09)'; // a soft grey band
+      ctx.fillStyle = T.band; // a soft grey band
       ctx.fill();
       ctx.globalAlpha = prev;
     }
@@ -1420,9 +1442,9 @@ export function initChartEngine(canvas: HTMLCanvasElement, canvas3d: HTMLCanvasE
         const prev = ctx.globalAlpha;
         ctx.globalAlpha = 1;
         const halo = ctx.createRadialGradient(glyphP.x, glyphP.y, 0, glyphP.x, glyphP.y, fontSize * 0.95);
-        halo.addColorStop(0, 'rgba(255, 250, 238, 0.95)');
-        halo.addColorStop(0.6, 'rgba(240, 214, 150, 0.45)');
-        halo.addColorStop(1, 'rgba(240, 214, 150, 0)');
+        halo.addColorStop(0, T.glow);
+        halo.addColorStop(0.6, T.glow2);
+        halo.addColorStop(1, T.glow3);
         ctx.fillStyle = halo;
         ctx.beginPath(); ctx.arc(glyphP.x, glyphP.y, fontSize * 0.95, 0, Math.PI * 2); ctx.fill();
         ctx.globalAlpha = prev;
@@ -1434,16 +1456,16 @@ export function initChartEngine(canvas: HTMLCanvasElement, canvas3d: HTMLCanvasE
         const b = eclToXY(p.deg, ASPECT_R + 8, ascDeg);
         const prev = ctx.globalAlpha;
         ctx.globalAlpha = 1;
-        ctx.strokeStyle = '#a07a26';
+        ctx.strokeStyle = T.mark;
         ctx.lineWidth = 2;
         ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
         const dot = eclToXY(p.deg, ASPECT_R, ascDeg);
-        ctx.fillStyle = '#a07a26';
+        ctx.fillStyle = T.mark;
         ctx.beginPath(); ctx.arc(dot.x, dot.y, 3.5, 0, Math.PI * 2); ctx.fill();
         ctx.globalAlpha = prev;
       }
       ctx.font = weight + ' ' + fontSize + 'px Graphik Web, system-ui, sans-serif';
-      ctx.fillStyle = reading ? '#8a6416' : isHighlighted ? T.glyphHi : T.glyph;
+      ctx.fillStyle = reading ? T.markText : isHighlighted ? T.glyphHi : T.glyph;
       const prevAlpha = ctx.globalAlpha;
       if (isHighlighted) ctx.globalAlpha = 1.0;
       ctx.textAlign = 'center';
@@ -1496,7 +1518,7 @@ export function initChartEngine(canvas: HTMLCanvasElement, canvas3d: HTMLCanvasE
         ctx.beginPath();
         ctx.moveTo(p1.x, p1.y);
         ctx.lineTo(p2.x, p2.y);
-        ctx.strokeStyle = style.color;
+        ctx.strokeStyle = T.aspect;
         const strong = !!focus?.lines;
         ctx.lineWidth = isHovered ? style.width + 2.5 : strong ? style.width + 0.9 : style.width;
         ctx.setLineDash(style.dash);
@@ -1527,7 +1549,7 @@ export function initChartEngine(canvas: HTMLCanvasElement, canvas3d: HTMLCanvasE
         ctx.beginPath();
         ctx.moveTo(p1.x, p1.y);
         ctx.lineTo(ex, ey);
-        ctx.strokeStyle = line.style.color;
+        ctx.strokeStyle = T.aspect;
         ctx.lineWidth = line.style.width;
         ctx.setLineDash(line.style.dash);
         ctx.globalAlpha = line.style.opacity * chartOpacity;
@@ -2098,7 +2120,7 @@ export function initChartEngine(canvas: HTMLCanvasElement, canvas3d: HTMLCanvasE
       const qx = Math.cos(c.a2) * r, qy = Math.sin(c.a2) * r;
       const e = easeOutQuartic(growth.lineT);
       ctx.globalAlpha = pendantAlpha * growth.lineAlpha;
-      ctx.strokeStyle = '#2c2a26';
+      ctx.strokeStyle = T.line;
       ctx.lineWidth = 1.5 / scale;
       ctx.lineCap = 'round';
       ctx.beginPath();
@@ -2298,7 +2320,7 @@ export function initChartEngine(canvas: HTMLCanvasElement, canvas3d: HTMLCanvasE
       const out = document.createElement('canvas');
       out.width = size; out.height = size;
       const octx = out.getContext('2d');
-      octx.fillStyle = '#f5f0e6';
+      octx.fillStyle = T.paper;
       octx.fillRect(0, 0, size, size);
       // Crop to the pendant (outer radius + border) around the canvas centre.
       const half = src.width / 2;
@@ -2416,12 +2438,6 @@ export function initChartEngine(canvas: HTMLCanvasElement, canvas3d: HTMLCanvasE
       roughness: P.roughness,
     });
     viewer.scene.background = null;
-    // Pages can tune the gold (e.g. a warmer, less saturated alloy on dark
-    // backgrounds) with --pendant-gold on the chart wrapper.
-    const gold = getComputedStyle(canvas.parentElement || canvas).getPropertyValue('--pendant-gold').trim();
-    if (gold) { try { viewer.traced.setGold(gold); } catch {} }
-    const rough = parseFloat(getComputedStyle(canvas.parentElement || canvas).getPropertyValue('--pendant-roughness'));
-    if (Number.isFinite(rough)) viewer.traced.setRoughness(rough);
 
     // The renderer pinned the canvas to its size at creation, so it stopped
     // following the 2D chart when the page resized. Let CSS size it and
@@ -2447,6 +2463,7 @@ export function initChartEngine(canvas: HTMLCanvasElement, canvas3d: HTMLCanvasE
     if (viewer.hdriReady) await viewer.hdriReady;
     viewer.start();
     pendantViewer = viewer;
+    applyMetal();
     // ?capture: expose the viewer so a script can pose the pendant for
     // product stills (tools/capture). No effect otherwise.
     if (urlParams.has('capture')) {

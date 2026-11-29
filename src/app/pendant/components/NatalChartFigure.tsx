@@ -24,7 +24,8 @@ const R_OUT = 300, R_IN = 252, R_GLYPH = (R_OUT + R_IN) / 2;
 // Sign names follow the ring. Their baseline sits further out on the lower
 // half, where the letters stand with their feet away from the centre.
 const LABEL_SIZE = 15, R_LABEL_TOP = R_OUT + 17, R_LABEL_LOW = R_LABEL_TOP + LABEL_SIZE * 0.72;
-const INK = '#2c2a26', RING = '#6b6358', SOFT = '#8f877a';
+// Cream-theme colours, each the fallback of the dark theme's variable (styles/dark-theme.css).
+const INK = 'var(--dk-ink, #2c2a26)', RING = 'var(--dk-ink-4, #6b6358)', SOFT = 'var(--dk-ink-4, #8f877a)', PAPER = 'var(--dk-page, #f5f0e6)';
 
 const norm = (d: number) => ((d % 360) + 360) % 360;
 
@@ -38,7 +39,7 @@ export default function NatalChartFigure({ figure, caption }: { figure: NatalFig
 
   return (
     <svg className="pdp-chart" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Natal chart: ${caption}`}>
-      <rect width={W} height={H} fill="#f5f0e6" />
+      <rect width={W} height={H} fill={PAPER} />
 
       <circle cx={CX} cy={CY} r={R_OUT} fill="none" stroke={RING} strokeWidth="1.6" />
       <circle cx={CX} cy={CY} r={R_IN} fill="none" stroke={RING} strokeWidth="1.2" />

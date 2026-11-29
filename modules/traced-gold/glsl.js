@@ -16,7 +16,8 @@
 export const COMMON = /* glsl */ `
 uniform sampler2D uSdf;
 uniform float uExtent, uHalf, uRound, uPlaneZ;
-uniform vec3 uSunDir, uSunColor, uAmbient, uGold;
+uniform vec3 uSunDir, uSunColor, uAmbient, uGold;   // uGold: the metal's colour (gold unless a page asks for another, see setGold)
+uniform vec3 uPaper, uShade;                          // the paper's colour (surface 3), and the shadow's where there is no surface (surface 2)
 uniform float uSunK, uSunDisc;
 uniform sampler2D uEnv;
 uniform mat3 uEnvRot;
@@ -257,7 +258,7 @@ vec4 gridTile(vec2 p) {
 
 vec3 surfaceAlbedo(vec2 p) {
   if (uSurface > 2.5) {                                                                   // paper, with the chart's ink on it
-    vec3 paper = vec3(0.913, 0.871, 0.791) * (0.985 + 0.03 * vnoise(p * 1.3));
+    vec3 paper = uPaper * (0.985 + 0.03 * vnoise(p * 1.3));
     vec2 uv = p / (2.0 * uChartHalf) + 0.5;
     if (uv.x < 0.0 || uv.x > 1.0 || uv.y < 0.0 || uv.y > 1.0) return paper;
     vec4 ink = texture2D(uChart, uv);
@@ -477,7 +478,7 @@ void main() {
   if (uSurface > 1.5 && uSurface < 2.5) {
     // No surface of its own: just the pendant's shadow, laid over whatever is behind the canvas.
     vec2 l = planeLight(vP);
-    gl_FragColor = vec4(0.2, 0.17, 0.13, min(0.5, 0.26 * (1.0 - l.x) + 0.5 * (1.0 - l.y)));
+    gl_FragColor = vec4(uShade, min(0.5, 0.26 * (1.0 - l.x) + 0.5 * (1.0 - l.y)));
   } else {
     vec3 col = display(shadePlane(vP));
     vec4 tile = gridTile(vP.xy);

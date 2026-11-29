@@ -10,19 +10,19 @@
   gap: 8px;
   padding: 16px 18px 12px;
   border-radius: 14px;
-  background: #ece5db;
-  border: 1px solid #ddd5c9;
+  background: var(--dk-tile, #ece5db);
+  border: 1px solid var(--dk-line, #ddd5c9);
 }
 .quote-greeting {
   margin: 0;
   font-size: 15px;
   font-weight: 600;
   line-height: 1.3;
-  color: #2c2c2c;
+  color: var(--dk-ink, #2c2c2c);
 }
 .quote-note .maker-avatar {
-  background: #faf7f0;
-  border-color: #d9d1c1;
+  background: var(--dk-field, #faf7f0);
+  border-color: var(--dk-line, #d9d1c1);
 }
 .quote-signature {
   align-self: flex-end;
@@ -34,7 +34,7 @@
   font-family: var(--serif);
   font-size: 16px;
   line-height: 1;
-  color: #2c2c2c;
+  color: var(--dk-ink, #2c2c2c);
 }
 .quote-request form {
   display: flex;
@@ -45,21 +45,21 @@
   margin: 0;
   font-size: 14px;
   line-height: 1.55;
-  color: #3a3630;
+  color: var(--dk-ink-2, #3a3630);
 }
 .quote-fine {
   margin: 0;
   font-size: 12px;
   line-height: 1.45;
-  color: #8a8175;
+  color: var(--dk-ink-4, #8a8175);
 }
 .quote-fine a {
   color: inherit;
   text-decoration: underline;
   text-underline-offset: 2px;
 }
-.quote-fine a:hover { color: #3a3630; }
-.quote-error { margin: 0; font-size: 13px; color: #a3412f; }
+.quote-fine a:hover { color: var(--dk-ink-2, #3a3630); }
+.quote-error { margin: 0; font-size: 13px; color: var(--dk-error, #a3412f); }
 
 .quote-ranges {
   margin: 0;
@@ -72,13 +72,13 @@
   padding: 5px 0;
   font-size: 14px;
 }
-.quote-range dt { color: #5a524a; }
-.quote-range dd { margin: 0; color: #2c2c2c; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.quote-range dt { color: var(--dk-ink-3, #5a524a); }
+.quote-range dd { margin: 0; color: var(--dk-ink, #2c2c2c); font-variant-numeric: tabular-nums; white-space: nowrap; }
 
 .quote-request input {
-  background: #faf7f0;
-  border: 1px solid #d4cfc5;
-  color: #2c2c2c;
+  background: var(--dk-field, #faf7f0);
+  border: 1px solid var(--dk-line, #d4cfc5);
+  color: var(--dk-ink, #2c2c2c);
   padding: 8px 10px;
   border-radius: 4px;
   font-size: 16px;
@@ -87,7 +87,7 @@
   width: 100%;
   box-sizing: border-box;
 }
-.quote-request input:focus { border-color: #8b7d6b; }
+.quote-request input:focus { border-color: var(--dk-focus, #8b7d6b); }
 
 .quote-channel {
   display: flex;
@@ -95,7 +95,7 @@
   padding: 3px;
   margin-bottom: 4px;
   align-self: flex-start;
-  background: rgba(60, 45, 20, 0.07);
+  background: rgba(var(--dk-tint-rgb, 60, 45, 20), 0.07);
   border-radius: 999px;
 }
 .quote-channel-btn {
@@ -105,12 +105,12 @@
   border-radius: 999px;
   font: inherit;
   font-size: 13px;
-  color: #5a524a;
+  color: var(--dk-ink-3, #5a524a);
   cursor: pointer;
 }
 .quote-channel-btn.on {
-  background: #fff;
-  color: #2c2c2c;
+  background: var(--dk-surface, #fff);
+  color: var(--dk-ink, #2c2c2c);
   box-shadow: 0 1px 2px rgba(60, 45, 20, 0.14);
 }
 
@@ -133,7 +133,7 @@
     min-height: 48px;
     padding: 0 14px;
     border-radius: 10px;
-    background: rgba(255, 255, 255, 0.6);
+    background: rgba(var(--dk-surface-rgb, 255, 255, 255), 0.6);
   }
   .chart-page.is-flow.is-finish .quote-request .controls-step-btn {
     flex: 0 0 auto;

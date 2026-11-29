@@ -1,8 +1,8 @@
 // The hero's last shot pulls back to show its pendant is one of twelve, laid
 // out 4 across and 3 down, each from a different sky. Only the hero's own is
 // real metal. The other eleven are pictures of real pendants on their charts,
-// taken from straight above by the homepage in dev (/?grid=1, see
-// bakeGrid) and laid flat on the paper by the shader.
+// taken from straight above by the homepage in dev (/?grid=1, in each theme;
+// see bakeGrid) and laid flat on the paper by the shader.
 import * as THREE from 'three';
 import { LOOKS } from '@/modules/traced-gold/traced-pendant';
 import type { ChartEngine } from '@/app/chart/chart-engine';
@@ -11,7 +11,9 @@ import type { Sky } from './hero-director';
 export const GRID = { cols: 4, rows: 3, col: 2, row: 1 };   // the hero's own place: third in the second row
 export const GRID_GAP = 1.14;                                // neighbours sit this many chart-widths apart
 const TILE = 512;                                            // each picture's size in pixels
-const url = (i: number) => `/hero/grid/${String(i).padStart(2, '0')}.webp`;
+// The pictures are taken once per theme: gold on cream paper in grid/, silver on dark paper in grid-dark/.
+const dir = () => (document.documentElement.dataset.theme === 'dark' ? 'grid-dark' : 'grid');
+const url = (i: number) => `/hero/${dir()}/${String(i).padStart(2, '0')}.webp`;
 
 // The neighbours, reading across each row and skipping the hero's own place.
 export const GRID_SKIES: Sky[] = [
@@ -28,7 +30,7 @@ export const GRID_SKIES: Sky[] = [
   { label: '1 August 1985 · Berlin', year: 1985, month: 8, day: 1, hour: 13, minute: 15, lat: 52.52, lon: 13.405 },
 ];
 
-// The neighbours' pictures as one texture, in their places. Null if they have not been taken yet.
+// The neighbours' pictures in the theme now showing, as one texture, in their places. Null if they have not been taken yet.
 export async function loadGrid(): Promise<THREE.CanvasTexture | null> {
   const load = (i: number) => new Promise<HTMLImageElement>((ok, fail) => { const img = new Image(); img.onload = () => ok(img); img.onerror = fail; img.src = url(i); });
   let images: HTMLImageElement[];
@@ -98,7 +100,7 @@ export async function bakeGrid(engine: ChartEngine, viewer: any, canvas2d: HTMLC
       const side = stage.height;
       out.getContext('2d').drawImage(stage, (stage.width - side) / 2, 0, side, side, 0, 0, TILE, TILE);
       const blob = await new Promise<Blob>((ok) => out.toBlob((b) => ok(b), 'image/webp', 0.92));
-      const saved = await fetch(`/api/lab/bake?name=grid/${String(i).padStart(2, '0')}.webp`, { method: 'POST', body: blob });
+      const saved = await fetch(`/api/lab/bake?name=${dir()}/${String(i).padStart(2, '0')}.webp`, { method: 'POST', body: blob });
       if (!saved.ok) throw new Error(`saving picture ${i}: ${saved.status}`);
       status.done = i + 1;
     }

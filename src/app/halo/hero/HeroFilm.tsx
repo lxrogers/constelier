@@ -17,9 +17,9 @@ export default function HeroFilm() {
         <div className="hero-film-fore" aria-hidden="true" />
       </div>
       <div className="hero-film-copy">
-        <h1 className="halo-h1 reveal">Your sky,<br />cast in gold</h1>
+        <h1 className="halo-h1 reveal">Your sky,<br />cast in <span className="for-light">gold</span><span className="for-dark">silver</span></h1>
         <p className="halo-lede reveal" style={{ ['--d' as string]: '100ms' }}>
-          Your planets at the minute you arrived, drawn as lines and cast in solid gold.
+          Your planets at the minute you arrived, drawn as lines and cast in <span className="for-light">solid gold</span><span className="for-dark">sterling silver</span>.
         </p>
         <DesignLink className="btn reveal" style={{ ['--d' as string]: '200ms' }}>Design yours</DesignLink>
       </div>
