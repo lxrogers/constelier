@@ -1006,7 +1006,8 @@ export function initChartEngine(canvas: HTMLCanvasElement, canvas3d: HTMLCanvasE
   // The metal's colour, the paper it lies on and the shadow it throws on the
   // page come from the theme: --pendant-metal and --pendant-shade on the
   // chart wrapper (gold and a warm shadow unless a theme says otherwise), and
-  // the chart's own paper.
+  // the chart's own paper. --pendant-ground is the paper as the metal mirrors
+  // it, for a theme whose paper is too dark to light the pendant's sides.
   function applyMetal() {
     if (!pendantViewer) return;
     const cs = getComputedStyle(canvas.parentElement || canvas), traced = pendantViewer.traced;
@@ -1014,6 +1015,7 @@ export function initChartEngine(canvas: HTMLCanvasElement, canvas3d: HTMLCanvasE
       traced.setGold(cs.getPropertyValue('--pendant-metal').trim() || null);
       traced.setShade(cs.getPropertyValue('--pendant-shade').trim() || null);
       traced.setPaper(T.paper);
+      traced.setGround(cs.getPropertyValue('--pendant-ground').trim() || T.paper);
     } catch {}
     const rough = parseFloat(cs.getPropertyValue('--pendant-roughness'));
     traced.setRoughness(Number.isFinite(rough) ? rough : P.roughness);

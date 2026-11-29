@@ -37,6 +37,8 @@
   --dk-error: #ea9482;
   --dk-accent: #dcdcd8;
   --dk-glow: rgba(236, 236, 232, 0.28);
+  /* The hero's out-of-focus flare of window light, turned down: at full strength it glows against the dark page. */
+  --dk-flare: 0.22;
 
   /* The main button turns over: light on the dark page. */
   --dk-btn: #ece8e1;
@@ -51,6 +53,8 @@
   /* The 3D pendant (read by chart-engine): silver, kept a step below white so its flat face reads as metal, and a shadow that darkens the dark page. */
   --pendant-metal: #cdd0d4;
   --pendant-shade: #000000;
+  /* The pendant's sides mirror the paper under it. Mirroring this page they would be black and the piece would lose its thickness, so they mirror a pale grey. */
+  --pendant-ground: #c9c6c0;
 
   /* The 2D chart (read by chart-engine). */
   --chart-paper: #1b1a18;

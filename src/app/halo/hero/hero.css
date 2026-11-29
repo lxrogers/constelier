@@ -14,7 +14,7 @@
     radial-gradient(ellipse calc(19% * var(--s)) calc(26% * var(--s)) at calc(99% + var(--x)) 97%, rgba(58, 44, 26, 0.4), rgba(58, 44, 26, 0) 70%),
     radial-gradient(ellipse calc(13% * var(--s)) calc(17% * var(--s)) at calc(80% + var(--x)) 104%, rgba(58, 44, 26, 0.3), rgba(58, 44, 26, 0) 70%),
     radial-gradient(ellipse calc(11% * var(--s)) calc(12% * var(--s)) at calc(66% + var(--x)) 1%, rgba(58, 44, 26, 0.2), rgba(58, 44, 26, 0) 70%),
-    radial-gradient(ellipse calc(12% * var(--s)) calc(22% * var(--s)) at calc(104% + var(--x)) 38%, rgba(255, 243, 214, 0.6), rgba(255, 243, 214, 0) 70%); }
+    radial-gradient(ellipse calc(12% * var(--s)) calc(22% * var(--s)) at calc(104% + var(--x)) 38%, rgba(255, 243, 214, var(--dk-flare, 0.6)), rgba(255, 243, 214, 0) 70%); }
 .hero-film-copy { position: absolute; z-index: 2; left: var(--pad); top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; align-items: flex-start; gap: 24px; max-width: min(44%, 620px); }
 .hero-film-sky { position: absolute; z-index: 2; right: var(--pad); bottom: 28px; margin: 0; font-size: 13px; color: var(--ink-2); animation: hero-film-sky-in 900ms ease both; }
 @keyframes hero-film-sky-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }

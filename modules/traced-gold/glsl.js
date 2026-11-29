@@ -18,6 +18,7 @@ uniform sampler2D uSdf;
 uniform float uExtent, uHalf, uRound, uPlaneZ;
 uniform vec3 uSunDir, uSunColor, uAmbient, uGold;   // uGold: the metal's colour (gold unless a page asks for another, see setGold)
 uniform vec3 uPaper, uShade;                          // the paper's colour (surface 3), and the shadow's where there is no surface (surface 2)
+uniform vec3 uGround;                                 // the paper's colour as the metal mirrors it: the paper's own, unless that is too dark to give the metal's sides any light
 uniform float uSunK, uSunDisc;
 uniform sampler2D uEnv;
 uniform mat3 uEnvRot;
@@ -42,6 +43,7 @@ uniform vec3 uCam;                                        // the camera, in rig 
 // With uKeepRim the rim (everything beyond radius uRimR) is there throughout and only the inside animates.
 uniform float uKeepRim, uRimR, uSplit;   // uSplit: a radius on the rim's flat top; beyond it the kept rim is always the real mesh
 bool gRimOnly = false;
+bool gMirrored = false;   // set while shading the surface as the metal reflects it, rather than as the camera sees it
 bool gFinished = false;   // set while shading the real mesh, which is always the finished shape
 uniform float uMode, uP, uRise, uDome, uDrop, uOutR, uOutZ, uTop, uAlpha, uShadowGain, uGlint;
 
@@ -258,7 +260,7 @@ vec4 gridTile(vec2 p) {
 
 vec3 surfaceAlbedo(vec2 p) {
   if (uSurface > 2.5) {                                                                   // paper, with the chart's ink on it
-    vec3 paper = uPaper * (0.985 + 0.03 * vnoise(p * 1.3));
+    vec3 paper = (gMirrored ? uGround : uPaper) * (0.985 + 0.03 * vnoise(p * 1.3));
     vec2 uv = p / (2.0 * uChartHalf) + 0.5;
     if (uv.x < 0.0 || uv.x > 1.0 || uv.y < 0.0 || uv.y > 1.0) return paper;
     vec4 ink = texture2D(uChart, uv);
@@ -323,7 +325,10 @@ vec3 radiance(vec3 o, vec3 d) {
     float t = (uPlaneZ - o.z) / d.z;
     vec3 level = normalize(vec3(d.xy, 1e-4));
     vec3 edge = envMap(level, uRough * 7.0) + room(level) + uSky * max(dot(level, toCard), 0.0);
-    return mix(shadePlane(o + d * t), edge, smoothstep(350.0, 3500.0, t));
+    gMirrored = true;
+    vec3 plane = shadePlane(o + d * t);
+    gMirrored = false;
+    return mix(plane, edge, smoothstep(350.0, 3500.0, t));
   }
   float sun = smoothstep(uSunDisc, mix(uSunDisc, 1.0, 0.5), dot(d, uSunDir));
   vec3 glow = uSky * max(dot(d, toCard), 0.0);

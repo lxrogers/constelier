@@ -125,7 +125,7 @@ export class TracedPendant {
       uRigInv: { value: new THREE.Matrix4() }, uCam: { value: new THREE.Vector3() },
       uSdf: { value: emptySdf() }, uExtent: { value: 130 }, uHalf: { value: 6 }, uRound: { value: 2 }, uPlaneZ: { value: -6 },
       uSunDir: { value: new THREE.Vector3() }, uSunColor: { value: new THREE.Vector3() }, uAmbient: { value: new THREE.Vector3() },
-      uGold: { value: v3(GOLD) }, uPaper: { value: v3(PAPER) }, uShade: { value: v3(SHADE) },
+      uGold: { value: v3(GOLD) }, uPaper: { value: v3(PAPER) }, uGround: { value: v3(PAPER) }, uShade: { value: v3(SHADE) },
       uSunK: { value: 20 }, uSunDisc: { value: Math.cos(0.05) },
       uEnv: { value: null }, uEnvRot: { value: new THREE.Matrix3() }, uEnvGain: { value: 0.32 }, uRough: { value: 0.04 }, uExposure: { value: 1 },
       uCardPos: { value: new THREE.Vector3() }, uCardU: { value: new THREE.Vector3() }, uCardV: { value: new THREE.Vector3() },
@@ -194,6 +194,8 @@ export class TracedPendant {
   // string or hex), or nothing for the usual gold, cream paper and warm shadow.
   setGold(color) { this.setColor('uGold', color, GOLD); }
   setPaper(color) { this.setColor('uPaper', color, PAPER); }
+  // What the metal mirrors of the paper. On dark paper the pendant's sides would mirror black and vanish, so a theme can give them a lighter ground.
+  setGround(color) { this.setColor('uGround', color, PAPER); }
   setShade(color) { this.setColor('uShade', color, SHADE); }
   setColor(name, color, usual) {
     if (!color) { this.uniforms[name].value.set(...usual); return; }
