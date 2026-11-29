@@ -11,7 +11,7 @@
 #controls {
   width: 400px;
   min-width: 400px;
-  background: white;
+  background: var(--dk-surface, white);
   border-radius: 20px;
   box-shadow: 0 1px 3px rgba(0,0,0,0.08), 0 4px 12px rgba(0,0,0,0.04);
   padding: 24px 32px;
@@ -23,15 +23,15 @@
 #controls h2 {
   font-size: 16px;
   font-weight: 500;
-  color: #3a3630;
+  color: var(--dk-ink-2, #3a3630);
   margin: 0;
   padding-bottom: 12px;
-  border-bottom: 1px solid #ede8de;
+  border-bottom: 1px solid var(--dk-line-soft, #ede8de);
 }
 .controls-subheading {
   font-size: 13px;
   font-weight: 600;
-  color: #3a3630;
+  color: var(--dk-ink-2, #3a3630);
   margin: 0;
 }
 .form-group {
@@ -42,27 +42,27 @@
 }
 .form-group label {
   font-size: 11px;
-  color: #7a7568;
+  color: var(--dk-ink-4, #7a7568);
   text-transform: uppercase;
   letter-spacing: var(--track-caps);
 }
 input[type="text"] {
-  background: #faf7f0;
-  border: 1px solid #d4cfc5;
-  color: #2c2c2c;
+  background: var(--dk-field, #faf7f0);
+  border: 1px solid var(--dk-line, #d4cfc5);
+  color: var(--dk-ink, #2c2c2c);
   padding: 8px 10px;
   border-radius: 4px;
   font-size: 16px;
   font-family: inherit;
   outline: none;
 }
-input[type="text"]:focus { border-color: #8b7d6b; }
+input[type="text"]:focus { border-color: var(--dk-focus, #8b7d6b); }
 input[type="range"] {
   -webkit-appearance: none;
   appearance: none;
   width: 100%;
   height: 4px;
-  background: #d4cfc5;
+  background: var(--dk-line, #d4cfc5);
   border-radius: 2px;
   outline: none;
 }
@@ -70,14 +70,14 @@ input[type="range"]::-webkit-slider-thumb {
   -webkit-appearance: none;
   width: 14px;
   height: 14px;
-  background: #8b7d6b;
+  background: var(--dk-focus, #8b7d6b);
   border-radius: 50%;
   cursor: pointer;
 }
 input[type="range"]::-moz-range-thumb {
   width: 14px;
   height: 14px;
-  background: #8b7d6b;
+  background: var(--dk-focus, #8b7d6b);
   border: none;
   border-radius: 50%;
   cursor: pointer;
@@ -90,7 +90,7 @@ input[type="range"]::-moz-range-thumb {
 .slider-row input[type="range"] { flex: 1; }
 .slider-value {
   font-size: 13px;
-  color: #3a3630;
+  color: var(--dk-ink-2, #3a3630);
   min-width: 36px;
   text-align: right;
   font-variant-numeric: tabular-nums;
@@ -101,9 +101,9 @@ input[type="range"]::-moz-range-thumb {
 }
 .date-row select {
   flex: 1;
-  background-color: #faf7f0;
-  border: 1px solid #d4cfc5;
-  color: #2c2c2c;
+  background-color: var(--dk-field, #faf7f0);
+  border: 1px solid var(--dk-line, #d4cfc5);
+  color: var(--dk-ink, #2c2c2c);
   padding: 6px 30px 6px 10px;
   background-position: right 10px center;
   border-radius: 4px;
@@ -111,16 +111,16 @@ input[type="range"]::-moz-range-thumb {
   font-family: inherit;
   outline: none;
 }
-.date-row select:focus { border-color: #8b7d6b; }
+.date-row select:focus { border-color: var(--dk-focus, #8b7d6b); }
 .time-row {
   display: flex;
   gap: 8px;
 }
 .time-row select {
   flex: 1;
-  background-color: #faf7f0;
-  border: 1px solid #d4cfc5;
-  color: #2c2c2c;
+  background-color: var(--dk-field, #faf7f0);
+  border: 1px solid var(--dk-line, #d4cfc5);
+  color: var(--dk-ink, #2c2c2c);
   padding: 6px 30px 6px 10px;
   background-position: right 10px center;
   border-radius: 4px;
@@ -128,14 +128,14 @@ input[type="range"]::-moz-range-thumb {
   font-family: inherit;
   outline: none;
 }
-.time-row select:focus { border-color: #8b7d6b; }
+.time-row select:focus { border-color: var(--dk-focus, #8b7d6b); }
 .dropdown {
   position: absolute;
   top: 100%;
   left: 0;
   right: 0;
-  background: #faf7f0;
-  border: 1px solid #d4cfc5;
+  background: var(--dk-field, #faf7f0);
+  border: 1px solid var(--dk-line, #d4cfc5);
   border-top: none;
   border-radius: 0 0 4px 4px;
   z-index: 100;
@@ -148,9 +148,9 @@ input[type="range"]::-moz-range-thumb {
   padding: 8px 10px;
   font-size: 13px;
   cursor: pointer;
-  border-bottom: 1px solid #ede8de;
+  border-bottom: 1px solid var(--dk-line-soft, #ede8de);
 }
-.dropdown-item:hover { background: #ede8de; }
+.dropdown-item:hover { background: var(--dk-hover, #ede8de); }
 .location-input-wrap {
   position: relative;
 }
@@ -159,11 +159,11 @@ input[type="range"]::-moz-range-thumb {
 }
 .location-display {
   font-size: 11px;
-  color: #7a7568;
+  color: var(--dk-ink-4, #7a7568);
   margin-top: 2px;
 }
 #error {
-  color: #c0392b;
+  color: var(--dk-error, #c0392b);
   font-size: 13px;
   display: none;
 }
@@ -178,10 +178,10 @@ input[type="range"]::-moz-range-thumb {
   align-items: center;
   gap: 6px;
   font-size: 12px;
-  color: #5a5348;
+  color: var(--dk-ink-3, #5a5348);
   cursor: pointer;
 }
-.aspect-filter input { margin: 0; accent-color: #8b7d6b; }
+.aspect-filter input { margin: 0; accent-color: var(--dk-focus, #8b7d6b); }
 .aspect-filter .swatch {
   width: 16px;
   height: 3px;
@@ -195,7 +195,7 @@ input[type="range"]::-moz-range-thumb {
 .aspect-category-title {
   font-size: 14px;
   font-weight: 600;
-  color: #2c2c2c;
+  color: var(--dk-ink, #2c2c2c);
   text-transform: none;
   letter-spacing: 0;
   margin: 0;
@@ -206,11 +206,11 @@ input[type="range"]::-moz-range-thumb {
 .aspect-category-degrees {
   font-size: 13px;
   font-weight: 400;
-  color: #7a7568;
+  color: var(--dk-ink-4, #7a7568);
 }
 .aspect-category-desc {
   font-size: 11px;
-  color: #9a9084;
+  color: var(--dk-ink-5, #9a9084);
   margin: 2px 0 8px 0;
   line-height: 1.4;
   font-style: italic;
@@ -224,7 +224,7 @@ input[type="range"]::-moz-range-thumb {
 }
 .aspect-item {
   font-size: 13px;
-  color: #3a3630;
+  color: var(--dk-ink-2, #3a3630);
   padding: 2px 6px;
   margin: 0 -6px;
   border-radius: 6px;
@@ -232,13 +232,13 @@ input[type="range"]::-moz-range-thumb {
   transition: background 0.1s;
 }
 .aspect-item.highlighted {
-  background: #f0ebe0;
+  background: var(--dk-hover, #f0ebe0);
 }
 .aspect-item.disabled {
-  color: #b8b0a4;
+  color: var(--dk-ink-5, #b8b0a4);
 }
 .aspect-item-sep {
-  color: #7a7568;
+  color: var(--dk-ink-4, #7a7568);
   font-size: 11px;
 }
 #controls > div {
@@ -251,8 +251,8 @@ input[type="range"]::-moz-range-thumb {
   width: 100%;
   margin-top: auto;
   padding: 10px 16px;
-  background: #2c2c2c;
-  color: white;
+  background: var(--dk-btn, #2c2c2c);
+  color: var(--dk-btn-ink, white);
   border: none;
   border-radius: 8px;
   font-size: 13px;
@@ -262,7 +262,7 @@ input[type="range"]::-moz-range-thumb {
   transition: background 0.15s;
 }
 .controls-step-btn:hover {
-  background: #1a1a1a;
+  background: var(--dk-btn-hover, #1a1a1a);
 }
 .btn-row {
   display: flex;
@@ -277,9 +277,9 @@ input[type="range"]::-moz-range-thumb {
 .controls-back-btn-mobile {
   flex: 1;
   padding: 10px 16px;
-  background: white;
-  color: #3a3630;
-  border: 1px solid #d4cfc5;
+  background: var(--dk-surface, white);
+  color: var(--dk-ink-2, #3a3630);
+  border: 1px solid var(--dk-line, #d4cfc5);
   border-radius: 8px;
   font-size: 13px;
   font-family: inherit;
@@ -288,7 +288,7 @@ input[type="range"]::-moz-range-thumb {
   transition: background 0.15s;
 }
 .controls-back-btn-mobile:hover {
-  background: #f5f0e6;
+  background: var(--dk-page, #f5f0e6);
 }
 .controls-back-btn {
   margin: 0;
@@ -296,14 +296,14 @@ input[type="range"]::-moz-range-thumb {
   align-self: flex-start;
   background: none;
   border: none;
-  color: #7a7568;
+  color: var(--dk-ink-4, #7a7568);
   font-size: 12px;
   font-family: inherit;
   cursor: pointer;
   transition: color 0.15s;
 }
 .controls-back-btn:hover {
-  color: #3a3630;
+  color: var(--dk-ink-2, #3a3630);
 }
 .controls-step-btn:disabled {
   opacity: 0.6;
@@ -355,7 +355,7 @@ input[type="range"]::-moz-range-thumb {
   left: 0;
   right: 0;
   height: 1px;
-  background: #d4cfc5;
+  background: var(--dk-line, #d4cfc5);
   z-index: 1;
   pointer-events: none;
 }
@@ -366,12 +366,12 @@ input[type="range"]::-moz-range-thumb {
   top: calc(50% + 18px - 1px);
 }
 .wheel-item {
-  color: #b8b0a4;
+  color: var(--dk-ink-5, #b8b0a4);
   font-size: 14px;
   transition: color 0.15s;
 }
 .wheel-item-selected {
-  color: #2c2c2c;
+  color: var(--dk-ink, #2c2c2c);
   font-weight: 600;
   font-size: 16px;
 }
@@ -414,7 +414,7 @@ input[type="range"]::-moz-range-thumb {
     min-width: 0;
     height: 48%;
     max-height: 48%;
-    background: rgba(255, 255, 255, 0.85);
+    background: rgba(var(--dk-surface-rgb, 255, 255, 255), 0.85);
     backdrop-filter: blur(16px);
     -webkit-backdrop-filter: blur(16px);
     border-radius: 20px 20px 0 0;
@@ -507,8 +507,8 @@ input[type="range"]::-moz-range-thumb {
     margin-left: 32px;
     padding: 48px;
     justify-content: center;
-    background: rgba(253, 251, 247, 0.94);
-    border: 1px solid rgba(255, 255, 255, 0.7);
+    background: rgba(var(--dk-surface-rgb, 253, 251, 247), 0.94);
+    border: 1px solid rgba(var(--dk-surface-rgb, 255, 255, 255), 0.7);
     border-radius: 24px;
     box-shadow:
       0 1px 2px rgba(60, 45, 20, 0.05),
@@ -527,7 +527,7 @@ input[type="range"]::-moz-range-thumb {
     -webkit-text-stroke: 0.4px currentColor;
     font-size: 32px;
     line-height: 1.1;
-    color: #2c2c2c;
+    color: var(--dk-ink, #2c2c2c);
     padding: 0;
     border: 0;
   }
@@ -535,7 +535,7 @@ input[type="range"]::-moz-range-thumb {
     margin: 0 0 12px;
     font-size: 15px;
     line-height: 1.6;
-    color: #3a3630;
+    color: var(--dk-ink-2, #3a3630);
   }
   .chart-page.is-flow #controls > div:has(.birth-field) {
     display: flex;
@@ -549,7 +549,7 @@ input[type="range"]::-moz-range-thumb {
     min-height: 48px;
     padding: 0 14px;
     border-radius: 10px;
-    background-color: rgba(255, 255, 255, 0.6);
+    background-color: rgba(var(--dk-surface-rgb, 255, 255, 255), 0.6);
   }
   .chart-page.is-flow .date-row select,
   .chart-page.is-flow .time-row select {
@@ -596,7 +596,7 @@ input[type="range"]::-moz-range-thumb {
     height: 54%;
     max-height: 54%;
     padding-top: 18px;
-    background: rgba(255, 255, 255, 0.72);
+    background: rgba(var(--dk-surface-rgb, 255, 255, 255), 0.72);
     -webkit-backdrop-filter: blur(14px);
     backdrop-filter: blur(14px);
   }
@@ -626,16 +626,16 @@ input[type="range"]::-moz-range-thumb {
 /* A wide soft stroke rather than a blur filter: the filter had to be
    re-rendered on every frame of the zoom. */
 .focus-line-glow {
-  stroke: rgba(232, 190, 92, 0.38);
+  stroke: var(--dk-glow, rgba(232, 190, 92, 0.38));
   stroke-width: 11;
 }
 .focus-line-core {
-  stroke: #8a5f10;
+  stroke: var(--dk-accent, #8a5f10);
   stroke-width: 2.4;
 }
 .focus-line-end {
-  fill: #8a5f10;
-  stroke: #fff8e8;
+  fill: var(--dk-accent, #8a5f10);
+  stroke: var(--dk-page, #fff8e8);
   stroke-width: 2;
   opacity: 0;
   animation: focus-end-in 0.4s ease 0.3s forwards;
@@ -658,7 +658,7 @@ input[type="range"]::-moz-range-thumb {
     display: block;
     order: 0;
     font-size: 14px;
-    color: #5a524a;
+    color: var(--dk-ink-3, #5a524a);
   }
   .chart-page.is-flow.is-finish #controls > div { order: 2; }
   .chart-page.is-flow.is-finish .add-to-bag { gap: 18px; }
@@ -682,11 +682,11 @@ input[type="range"]::-moz-range-thumb {
     display: block !important;
     order: -1;
     font-size: 13px;
-    color: #5a524a;
+    color: var(--dk-ink-3, #5a524a);
   }
 }
 
-/* Phones: the birth-details sheet matches the reading sheet: same white
+/* Phones: the birth-details sheet matches the reading sheet: same var(--dk-btn-ink, white)
    card (with a soft shadow, so it lifts off the cream page), a centred
    serif heading, and pill buttons. Neither sheet uses a backdrop blur:
    the chart behind them redraws while it animates, and blurring it
@@ -694,7 +694,7 @@ input[type="range"]::-moz-range-thumb {
 @media (max-width: 768px) {
   .chart-page.is-flow #controls,
   .chart-page.is-reading #controls {
-    background: #fff;
+    background: var(--dk-surface, #fff);
     box-shadow: 0 -8px 28px rgba(58, 56, 52, 0.08);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
@@ -713,7 +713,7 @@ input[type="range"]::-moz-range-thumb {
     text-align: center;
     text-transform: none;
     letter-spacing: 0;
-    color: #2c2c2c;
+    color: var(--dk-ink, #2c2c2c);
   }
   .chart-page.is-flow .birth-field .location-display,
   .chart-page.is-flow .birth-field .location-input-wrap input[type="text"] { text-align: center; }

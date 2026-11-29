@@ -49,6 +49,9 @@ export const LOOKS = {
   },
 };
 
+// The usual colours, in linear light: the Blender scenes' gold, cream paper, and a warm shadow.
+const GOLD = [1.0, 0.74, 0.33], PAPER = [0.913, 0.871, 0.791], SHADE = [0.2, 0.17, 0.13];
+
 const v3 = (a) => new THREE.Vector3(a[0], a[1], a[2]);
 const lerp = THREE.MathUtils.lerp;
 const clamp01 = (x) => Math.min(1, Math.max(0, x));
@@ -122,7 +125,7 @@ export class TracedPendant {
       uRigInv: { value: new THREE.Matrix4() }, uCam: { value: new THREE.Vector3() },
       uSdf: { value: emptySdf() }, uExtent: { value: 130 }, uHalf: { value: 6 }, uRound: { value: 2 }, uPlaneZ: { value: -6 },
       uSunDir: { value: new THREE.Vector3() }, uSunColor: { value: new THREE.Vector3() }, uAmbient: { value: new THREE.Vector3() },
-      uGold: { value: new THREE.Vector3(1.0, 0.74, 0.33) },   // the Blender scenes' gold, linear
+      uGold: { value: v3(GOLD) }, uPaper: { value: v3(PAPER) }, uShade: { value: v3(SHADE) },
       uSunK: { value: 20 }, uSunDisc: { value: Math.cos(0.05) },
       uEnv: { value: null }, uEnvRot: { value: new THREE.Matrix3() }, uEnvGain: { value: 0.32 }, uRough: { value: 0.04 }, uExposure: { value: 1 },
       uCardPos: { value: new THREE.Vector3() }, uCardU: { value: new THREE.Vector3() }, uCardV: { value: new THREE.Vector3() },
@@ -186,8 +189,17 @@ export class TracedPendant {
   setToggles(toggles) { this.toggles = { ...this.toggles, ...toggles }; this.applyLook(); }
   setCurve(curve) { this.curve = [...curve]; }
   setRoughness(v) { this.uniforms.uRough.value = Math.max(0.04, v); }   // a true mirror shows every texel of the environment
-  // An sRGB colour (CSS string or hex) for the metal.
-  setGold(color) { const c = new THREE.Color(color); this.uniforms.uGold.value.set(c.r, c.g, c.b); }
+  // The metal's colour, the paper under it (LOOKS.chart) and the shadow it
+  // casts on the page behind the canvas (LOOKS.page): an sRGB colour (CSS
+  // string or hex), or nothing for the usual gold, cream paper and warm shadow.
+  setGold(color) { this.setColor('uGold', color, GOLD); }
+  setPaper(color) { this.setColor('uPaper', color, PAPER); }
+  setShade(color) { this.setColor('uShade', color, SHADE); }
+  setColor(name, color, usual) {
+    if (!color) { this.uniforms[name].value.set(...usual); return; }
+    const c = new THREE.Color(color);
+    this.uniforms[name].value.set(c.r, c.g, c.b);
+  }
   // Turn the environment's reflections about x and y, in degrees.
   setEnvRotation(rx, ry) { this.envTilt = [rx, ry]; this.applyLook(); }
 

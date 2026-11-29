@@ -1,0 +1,17 @@
+/* The light/dark switch in the nav (ThemeToggle.tsx). */
+.theme-toggle {
+  appearance: none;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: background 0.2s;
+  -webkit-tap-highlight-color: transparent;
+}
+.theme-toggle:hover { background: rgba(var(--dk-tint-rgb, 60, 45, 20), 0.08); }

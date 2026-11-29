@@ -5,9 +5,9 @@
   overflow: hidden;
   display: grid;
   place-items: center;
-  background: #ece5db;
-  border: 1px solid #d9d1c1;
-  color: #3a3834;
+  background: var(--dk-tile, #ece5db);
+  border: 1px solid var(--dk-line, #d9d1c1);
+  color: var(--dk-ink-2, #3a3834);
   font-family: var(--serif);
   font-weight: 400;
   line-height: 1;

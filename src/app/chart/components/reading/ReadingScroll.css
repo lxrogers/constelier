@@ -10,8 +10,8 @@
   width: 24px;
   height: 24px;
   border-radius: 50%;
-  background: #2c2c2c;
-  color: #fff;
+  background: var(--dk-btn, #2c2c2c);
+  color: var(--dk-btn-ink, #fff);
   font-size: 12px;
   font-weight: 500;
   font-variant-numeric: tabular-nums;
@@ -28,12 +28,12 @@
   gap: 16px;
   padding: 12px 0;
   /* Solid: a blurred bar pinned inside a scrolling card flickers. */
-  background: #f7f3eb;
-  border-bottom: 1px solid rgba(212, 207, 197, 0.6);
+  background: var(--dk-bar, #f7f3eb);
+  border-bottom: 1px solid rgba(var(--dk-line-rgb, 212, 207, 197), 0.6);
 }
 .reading-scroll-back {
   border: 0; background: none; padding: 0;
-  font: inherit; font-size: 14px; color: #5a524a; cursor: pointer; white-space: nowrap;
+  font: inherit; font-size: 14px; color: var(--dk-ink-3, #5a524a); cursor: pointer; white-space: nowrap;
 }
 .chart-page .reading-scroll-bar .reading-scroll-finish {
   flex: none; width: auto; margin: 0;
@@ -62,7 +62,7 @@
   border-radius: 999px;
   font-size: 14px;
 }
-.reading-scroll-section + .reading-scroll-section { border-top: 1px solid #ebe5d9; }
+.reading-scroll-section + .reading-scroll-section { border-top: 1px solid var(--dk-line-soft, #ebe5d9); }
 
 @media (min-width: 769px) {
   /* The reading scrolls inside the same floating card as the birth
@@ -76,7 +76,7 @@
   .chart-page.is-reading.reading-scroll .reading-scroll-bar {
     margin: 0 -44px;
     padding: 20px 44px 14px;
-    background: #fdfbf7;
+    background: var(--dk-surface, #fdfbf7);
   }
   .chart-page.is-reading.reading-scroll .reading-themes { font-size: 15px; gap: 10px; }
 }
@@ -92,13 +92,13 @@
     height: 67%;
     max-height: 67%;
     padding-top: 0;
-    background: rgba(250, 247, 240, 0.8);
+    background: rgba(var(--dk-field-rgb, 250, 247, 240), 0.8);
   }
   .reading-scroll-bar {
     margin: 0 -20px;
     padding: 12px 16px 10px;
     gap: 10px;
-    background: #faf7f0;
+    background: var(--dk-field, #faf7f0);
     border-radius: 20px 20px 0 0;
   }
   .reading-scroll-back { font-size: 13px; }

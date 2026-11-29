@@ -31,7 +31,7 @@
 .pdp-stage {
   border-radius: 20px;
   overflow: hidden;
-  background: #e9e3d6;
+  background: var(--dk-tile, #e9e3d6);
 }
 .pdp-track {
   display: flex;
@@ -58,9 +58,9 @@
   user-select: none;
 }
 /* The configurator's own square snapshot: shown whole, on its paper. */
-.pdp-slide img.is-square { object-fit: contain; background: #f5f0e6; }
+.pdp-slide img.is-square { object-fit: contain; background: var(--dk-page, #f5f0e6); }
 .pdp-slide img.is-stand-in { filter: grayscale(1) contrast(1.04) brightness(1.05); }
-.pdp-chart { background: #f5f0e6; font-family: var(--sans); }
+.pdp-chart { background: var(--dk-page, #f5f0e6); font-family: var(--sans); }
 
 .pdp-stand-in {
   position: absolute;
@@ -68,9 +68,9 @@
   left: 12px;
   padding: 4px 10px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.82);
+  background: rgba(var(--dk-surface-rgb, 255, 255, 255), 0.82);
   font-size: 11px;
-  color: #5a524a;
+  color: var(--dk-ink-3, #5a524a);
 }
 
 /* Arrows either side of the dots, under the picture. */
@@ -91,7 +91,7 @@
   cursor: pointer;
   transition: background 0.15s;
 }
-.pdp-arrow:hover { background: rgba(60, 45, 20, 0.08); }
+.pdp-arrow:hover { background: rgba(var(--dk-tint-rgb, 60, 45, 20), 0.08); }
 .pdp-dots { display: flex; align-items: center; gap: 8px; }
 .pdp-dot {
   position: relative;
@@ -100,12 +100,12 @@
   padding: 0;
   border: 0;
   border-radius: 5px;
-  background: rgba(44, 42, 38, 0.22);
+  background: rgba(var(--dk-tint-rgb, 44, 42, 38), 0.22);
   overflow: hidden;
   cursor: pointer;
   transition: width 0.35s var(--ease-out), background 0.2s;
 }
-.pdp-dot:hover { background: rgba(44, 42, 38, 0.4); }
+.pdp-dot:hover { background: rgba(var(--dk-tint-rgb, 44, 42, 38), 0.4); }
 .pdp-dot.on { width: 40px; }
 .pdp-dot-fill {
   position: absolute;
@@ -153,11 +153,11 @@
   margin: 0;
   padding: 20px 22px;
   border-radius: 16px;
-  background: #ece5db;
-  border: 1px solid #ddd5c9;
+  background: var(--dk-tile, #ece5db);
+  border: 1px solid var(--dk-line, #ddd5c9);
 }
 .pdp-note blockquote { margin: 0; display: flex; flex-direction: column; gap: 10px; }
-.pdp-note p { margin: 0; font-size: 15px; line-height: 1.6; color: #3a3630; }
+.pdp-note p { margin: 0; font-size: 15px; line-height: 1.6; color: var(--dk-ink-2, #3a3630); }
 .pdp-note figcaption {
   margin-top: 12px;
   font-family: var(--serif);
@@ -180,7 +180,7 @@
 
 .pdp-metals { display: flex; gap: 12px; }
 .pdp-size {
-  border: 1px solid #d9d1c1;
+  border: 1px solid var(--dk-line, #d9d1c1);
   border-radius: 14px;
   background: none;
   font: inherit;
@@ -188,10 +188,10 @@
   cursor: pointer;
   transition: border-color 0.15s, box-shadow 0.15s;
 }
-.pdp-size:hover { border-color: #b9b0a0; }
+.pdp-size:hover { border-color: var(--dk-ink-5, #b9b0a0); }
 .pdp-size.on {
-  border-color: #2c2c2c;
-  box-shadow: inset 0 0 0 1px #2c2c2c;
+  border-color: var(--dk-ink, #2c2c2c);
+  box-shadow: inset 0 0 0 1px var(--dk-ink, #2c2c2c);
 }
 /* A swatch inside a ring; the ring darkens on the chosen metal. */
 .pdp-metal {
@@ -207,8 +207,8 @@
   cursor: pointer;
   transition: box-shadow 0.15s;
 }
-.pdp-metal:hover { box-shadow: inset 0 0 0 1px #b9b0a0; }
-.pdp-metal.on { box-shadow: inset 0 0 0 2px #2c2c2c; }
+.pdp-metal:hover { box-shadow: inset 0 0 0 1px var(--dk-ink-5, #b9b0a0); }
+.pdp-metal.on { box-shadow: inset 0 0 0 2px var(--dk-ink, #2c2c2c); }
 .pdp-swatch {
   width: 36px;
   height: 36px;
@@ -234,8 +234,8 @@
   width: 34px;
   height: 34px;
 }
-.pdp-size-disc span { aspect-ratio: 1; border-radius: 50%; border: 1.5px solid #6f695e; }
-.pdp-size.on .pdp-size-disc span { border-color: #2c2c2c; }
+.pdp-size-disc span { aspect-ratio: 1; border-radius: 50%; border: 1.5px solid var(--dk-ink-4, #6f695e); }
+.pdp-size.on .pdp-size-disc span { border-color: var(--dk-ink, #2c2c2c); }
 .pdp-size-text { flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .pdp-size-mm { font-size: 15px; font-weight: 500; }
 .pdp-size-blurb { font-size: 13px; color: var(--ink-2); }
@@ -254,18 +254,18 @@
   padding: 0 28px;
   border: 0;
   border-radius: 999px;
-  background: #2c2c2c;
-  color: #fff;
+  background: var(--dk-btn, #2c2c2c);
+  color: var(--dk-btn-ink, #fff);
   font: inherit;
   font-size: 16px;
   font-weight: 500;
   cursor: pointer;
   transition: background 0.15s;
 }
-.pdp-checkout:hover { background: #111; }
+.pdp-checkout:hover { background: var(--dk-btn-hover, #111); }
 .pdp-checkout:disabled { opacity: 0.6; cursor: default; }
 .pdp-lead { margin: 0; font-size: 13px; line-height: 1.5; color: var(--ink-2); }
-.pdp-error { margin: 0; font-size: 14px; color: #a3412f; }
+.pdp-error { margin: 0; font-size: 14px; color: var(--dk-error, #a3412f); }
 
 .pdp-details { border-top: 1px solid var(--line); }
 .pdp-details details { border-bottom: 1px solid var(--line); }
@@ -288,7 +288,7 @@
   padding: 0 0 18px;
   font-size: 14px;
   line-height: 1.6;
-  color: #4a443c;
+  color: var(--dk-ink-3, #4a443c);
 }
 .pdp-details ul { padding-left: 18px; }
 .pdp-details li + li { margin-top: 4px; }
@@ -329,7 +329,7 @@
     justify-content: space-between;
     gap: 16px;
     padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px));
-    background: #faf7f0;
+    background: var(--dk-field, #faf7f0);
     border-top: 1px solid var(--line);
   }
   .pdp-bar-text { display: flex; flex-direction: column; gap: 1px; min-width: 0; }

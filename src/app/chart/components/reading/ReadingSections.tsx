@@ -124,8 +124,8 @@ export function TypeIcon({ degrees, size = 32 }: { degrees: number; size?: numbe
   const p = pt(start), q = pt(start - degrees);
   return (
     <svg className="reading-type-icon" viewBox="0 0 40 40" width={size} height={size} aria-hidden="true">
-      <circle cx="20" cy="20" r="16" fill="none" stroke="#d4cfc5" strokeWidth="1.2" />
-      <line x1={p.x} y1={p.y} x2={q.x} y2={q.y} stroke="#3a3630" strokeWidth="2" strokeLinecap="round" />
+      <circle cx="20" cy="20" r="16" fill="none" stroke="var(--dk-line, #d4cfc5)" strokeWidth="1.2" />
+      <line x1={p.x} y1={p.y} x2={q.x} y2={q.y} stroke="var(--dk-ink-2, #3a3630)" strokeWidth="2" strokeLinecap="round" />
     </svg>
   );
 }

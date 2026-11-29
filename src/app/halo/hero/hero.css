@@ -1,12 +1,12 @@
 /* The homepage hero's film (HeroFilm.tsx). */
-.hero-film { position: relative; height: calc(100svh - var(--nav-h)); min-height: 560px; max-height: 980px; overflow: hidden; background: #f6f1ea; }
+.hero-film { position: relative; height: calc(100svh - var(--nav-h)); min-height: 560px; max-height: 980px; overflow: hidden; background: var(--bg); --fade: var(--dk-page-rgb, 246, 241, 234); }
 /* The film fades in once its first frame is drawn; until then the hero is the page colour with the headline on it. */
 .hero-film-picture { position: absolute; inset: 0; opacity: 0; transition: opacity 900ms ease; }
 .hero-film-picture.is-ready { opacity: 1; }
 .hero-film-stage { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 1 !important; }
 /* The page colour comes down over the far edge of the paper and behind the headline, so the type always has a calm ground. */
 .hero-film-picture::after { content: ''; position: absolute; inset: 0; pointer-events: none;
-  background: linear-gradient(to bottom, #f6f1ea 0%, rgba(246, 241, 234, 0) 22%), linear-gradient(to top, #f6f1ea 0%, rgba(246, 241, 234, 0) 12%), linear-gradient(to right, #f6f1ea 0%, rgba(246, 241, 234, 0.9) 30%, rgba(246, 241, 234, 0) 54%); }
+  background: linear-gradient(to bottom, rgb(var(--fade)) 0%, rgba(var(--fade), 0) 22%), linear-gradient(to top, rgb(var(--fade)) 0%, rgba(var(--fade), 0) 12%), linear-gradient(to right, rgb(var(--fade)) 0%, rgba(var(--fade), 0.9) 30%, rgba(var(--fade), 0) 54%); }
 /* Things close to the lens, far out of focus: two dark shapes low on the right, one at the top, and a flare of window light. The director moves them (--fx, --fs, --fo).
    The shapes move inside the layer; the layer itself stays put, so its edges never slide into view. */
 .hero-film-fore { position: absolute; inset: 0; pointer-events: none; opacity: var(--fo, 0); --x: var(--fx, 0px); --s: var(--fs, 1);
@@ -26,7 +26,7 @@
 
 @media (max-width: 860px) {
   .hero-film { height: calc(100svh - var(--nav-h)); min-height: 520px; }
-  .hero-film-picture::after { background: linear-gradient(to bottom, #f6f1ea 0%, rgba(246, 241, 234, 0) 16%), linear-gradient(to top, #f6f1ea 0%, rgba(246, 241, 234, 0.9) 30%, rgba(246, 241, 234, 0) 56%); }
+  .hero-film-picture::after { background: linear-gradient(to bottom, rgb(var(--fade)) 0%, rgba(var(--fade), 0) 16%), linear-gradient(to top, rgb(var(--fade)) 0%, rgba(var(--fade), 0.9) 30%, rgba(var(--fade), 0) 56%); }
   .hero-film-copy { top: auto; bottom: 56px; transform: none; max-width: calc(100% - 2 * var(--pad)); gap: 16px; }
   .hero-film-sky { bottom: 18px; left: var(--pad); right: auto; }
 }

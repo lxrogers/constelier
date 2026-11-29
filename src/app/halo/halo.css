@@ -24,8 +24,8 @@
 }
 .halo a:not(.btn) { color: inherit; }
 .halo .btn { height: 46px; padding: 0 22px; font-size: 15px; font-weight: 400; letter-spacing: 0; }
-.halo .btn:hover { transform: none; background: #55524c; }
-.halo .halo-btn-light { background: var(--cream); color: var(--ink); }
+.halo .btn:hover { transform: none; background: var(--dk-btn-hover, #55524c); }
+.halo .halo-btn-light { background: var(--cream); color: var(--dk-btn-ink, var(--ink)); }
 .halo .halo-btn-light:hover { background: #ffffff; }
 .halo section { position: relative; }
 .halo-anchor { position: absolute; top: calc(-1 * var(--nav-h) - 24px); }
