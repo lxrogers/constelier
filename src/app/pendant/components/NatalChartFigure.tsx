@@ -7,7 +7,7 @@ import type { NatalFigure, FigureAspect } from '@/lib/natal-figure';
 const SIGNS = ['Aries', 'Taurus', 'Gemini', 'Cancer', 'Leo', 'Virgo',
   'Libra', 'Scorpio', 'Sagittarius', 'Capricorn', 'Aquarius', 'Pisces'];
 // U+FE0E keeps the glyphs as text rather than emoji.
-const GLYPHS: Record<string, string> = {
+export const GLYPHS: Record<string, string> = {
   sun: '☉︎', moon: '☽︎', mercury: '☿︎', venus: '♀︎', mars: '♂︎',
   jupiter: '♃︎', saturn: '♄︎', uranus: '♅︎', neptune: '♆︎', pluto: '♇︎',
 };
@@ -96,7 +96,7 @@ export default function NatalChartFigure({ figure, caption }: { figure: NatalFig
 
 // Nudges glyphs apart so planets close together don't overlap. Each keeps
 // its true position for the tick; only the glyph moves.
-function spread(planets: { key: string; deg: number }[], minGap: number) {
+export function spread(planets: { key: string; deg: number }[], minGap: number) {
   const items = planets.map((p) => ({ ...p, shownDeg: norm(p.deg) })).sort((a, b) => a.shownDeg - b.shownDeg);
   const n = items.length;
   if (n < 2) return items;

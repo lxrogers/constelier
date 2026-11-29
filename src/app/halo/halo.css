@@ -55,7 +55,7 @@
 
 /* ── Type ─────────────────────────────────────────────────── */
 
-.halo-h1, .halo-h2, .halo-note-title, .halo-step-title, .halo-type-quote, .halo-foot-line {
+.halo-h1, .halo-h2, .halo-type-quote, .halo-foot-line {
   font-family: var(--serif);
   font-weight: 400;
   letter-spacing: -0.02em;
@@ -71,49 +71,26 @@
 .halo-sec { padding: clamp(80px, 10vw, 140px) var(--pad) 0; display: flex; flex-direction: column; gap: clamp(36px, 5vw, 64px); }
 .halo-intro { display: flex; flex-direction: column; align-items: center; gap: 20px; text-align: center; max-width: 900px; margin: 0 auto; }
 
-/* Maker's studio note right below the hero */
-.halo-note-sec { padding-top: clamp(48px, 6vw, 88px); }
-.halo-note {
-  width: 100%;
-  max-width: 680px;
-  margin: 0 auto;
-  padding: clamp(24px, 3.6vw, 40px);
+/* Handcrafted in Brooklyn: the bench film on the left, its words on a
+   tinted panel on the right, running edge to edge. */
+.halo-craft {
+  display: grid;
+  grid-template-columns: 58fr 42fr;
+  min-height: min(80svh, 760px);
+  margin: 0 calc(-1 * var(--pad));
   background: var(--tile);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
+}
+.halo-craft-film { position: relative; background: #1b1a18; }
+.halo-craft-film video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.halo-craft-copy {
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  justify-content: center;
+  gap: 22px;
+  padding: clamp(40px, 7vw, 120px) clamp(20px, 7vw, 120px);
 }
-.halo-note .maker-avatar { background: var(--bg); }
-.halo-note-head { display: flex; align-items: center; gap: 14px; }
-.halo-note-meta { display: flex; flex-direction: column; gap: 2px; }
-.halo-note-title { margin: 0; font-size: clamp(22px, 2.2vw, 28px); line-height: 1.12; }
-.halo-note-byline { margin: 0; font-size: 13px; color: var(--ink-2); }
-.halo-note-body { display: flex; flex-direction: column; gap: 14px; }
-.halo-note-body p { margin: 0; font-size: clamp(15px, 1.25vw, 17px); line-height: 1.62; color: var(--ink); text-wrap: pretty; }
-.halo-note-ig {
-  align-self: flex-start;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 15px;
-  text-decoration: none;
-  padding-bottom: 2px;
-  border-bottom: 1px solid var(--line);
-  transition: border-color 0.2s, color 0.2s;
-}
-.halo-note-ig:hover { border-color: var(--ink); }
-.halo-note-arrow { font-size: 13px; color: var(--ink-2); transition: transform 0.2s; }
-.halo-note-ig:hover .halo-note-arrow { transform: translate(2px, -2px); color: var(--ink); }
-
-/* How it works: three panels */
-.halo-steps { list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
-.halo-step { display: flex; flex-direction: column; gap: 10px; }
-.halo-step-img { position: relative; aspect-ratio: 4 / 5; border-radius: var(--radius); overflow: hidden; background: var(--tile); margin-bottom: 14px; box-shadow: 0 0 0 1px var(--line); }
-.halo-step-img img { object-fit: cover; transition: transform 1s var(--ease-out); }
-.halo-step:hover .halo-step-img img { transform: scale(1.03); }
-.halo-step-title { font-size: clamp(26px, 2.4vw, 34px); line-height: 1.1; }
+.halo-craft-copy .halo-h2 { font-size: clamp(32px, 3.4vw, 50px); }
+.halo-craft-copy .halo-lede { color: var(--ink-2); }
 .halo-chip {
   position: absolute;
   left: 18px;
@@ -131,62 +108,32 @@
   color: #ffffff;
   font-size: 13px;
 }
-.halo-step-img.is-empty { background: linear-gradient(160deg, #4a443c, #2a2723); }
-.halo-step-empty {
-  position: absolute;
-  inset: 12px;
-  border: 1px dashed rgba(246, 241, 234, 0.35);
-  border-radius: 8px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  padding: 24px;
-  text-align: center;
-  color: rgba(246, 241, 234, 0.8);
-  font-size: 14px;
-}
-.halo-step-empty span:first-of-type { font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; margin-top: 8px; }
-.halo-step-empty span:last-child { color: rgba(246, 241, 234, 0.55); }
-
-/* Rail of skies */
-.halo-rail-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; }
-.halo-sec-head { display: flex; flex-direction: column; gap: 14px; }
-.halo-rail-btns { display: flex; gap: 10px; flex: none; }
-.halo-rail-btns button {
+/* No two are alike: flat charts whose silver pendants flow in when pointed at */
+.halo-skies { list-style: none; display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+.halo-sky { display: flex; flex-direction: column; align-items: center; text-align: center; }
+.halo-sky-stage {
   appearance: none;
-  width: 48px;
-  height: 48px;
-  border: 1px solid var(--line);
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  margin-bottom: 14px;
+  padding: 0;
+  border: 0;
   border-radius: 50%;
-  background: transparent;
+  background: none;
   color: var(--ink);
-  display: grid;
-  place-items: center;
+  font: inherit;
   cursor: pointer;
-  transition: background 0.2s, opacity 0.2s;
+  container-type: inline-size;
+  -webkit-tap-highlight-color: transparent;
 }
-.halo-rail-btns button:hover { background: var(--tile); }
-.halo-rail-btns button:disabled { opacity: 0.35; cursor: default; background: transparent; }
-.halo-rail {
-  list-style: none;
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: calc((100% - 60px) / 4);
-  column-gap: 20px;
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  scroll-padding-inline: var(--pad);
-  margin: 0 calc(-1 * var(--pad));
-  padding: 0 var(--pad);
-  scrollbar-width: none;
-}
-.halo-rail::-webkit-scrollbar { display: none; }
-.halo-card { scroll-snap-align: start; }
-.halo-card-img { position: relative; aspect-ratio: 4 / 5; border-radius: var(--radius); background: var(--tile); overflow: hidden; margin-bottom: 14px; }
-.halo-card-img img { object-fit: cover; }
-.halo-card-img.is-cutout img { object-fit: contain; padding: 16%; filter: drop-shadow(0 18px 20px rgba(80, 60, 20, 0.2)); }
+.halo-sky-stage:focus-visible { outline: 1px solid var(--ink-2); outline-offset: 4px; }
+.halo-sky-tilt, .halo-sky-metal { position: absolute; inset: 0; width: 100%; height: 100%; }
+.halo-sky-tilt svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.halo-sky-drawn { animation: halo-sky-in 0.6s var(--ease-out) both; }
+@keyframes halo-sky-in { from { opacity: 0; } }
+.halo-sky-metal { opacity: 0; pointer-events: none; }
 .halo-card-title { font-size: 17px; line-height: 1.4; }
 .halo-card-sub { font-size: 14px; line-height: 1.5; color: var(--ink-2); }
 
@@ -237,8 +184,10 @@
   .halo-nav .nav-bag > span:not(.nav-bag-count) { display: none; }
   .halo-nav .wordmark { font-size: 16px; }
 
+  .halo-craft { grid-template-columns: 1fr; min-height: 0; }
+  .halo-craft-film { aspect-ratio: 4 / 3; }
 
-  .halo-steps, .halo-types {
+  .halo-types {
     grid-template-columns: none;
     grid-auto-flow: column;
     grid-auto-columns: 82%;
@@ -250,12 +199,11 @@
     padding: 0 var(--pad);
     scrollbar-width: none;
   }
-  .halo-steps::-webkit-scrollbar, .halo-types::-webkit-scrollbar { display: none; }
-  .halo-steps > li, .halo-types > li { scroll-snap-align: start; }
+  .halo-types::-webkit-scrollbar { display: none; }
+  .halo-types > li { scroll-snap-align: start; }
   .halo-types li { min-height: 260px; }
 
-  .halo-rail-btns { display: none; }
-  .halo-rail { grid-auto-columns: 70%; column-gap: 14px; }
+  .halo-skies { grid-template-columns: repeat(2, 1fr); gap: 28px 12px; }
 
   .halo-closing { min-height: 120vw; }
   .halo-foot { border-radius: 20px 20px 0 0; }

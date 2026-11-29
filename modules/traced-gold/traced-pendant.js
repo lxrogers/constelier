@@ -93,14 +93,14 @@ function sdfWorker() {
   return worker;
 }
 
-function requestSdf(vertices, triangles, extent) {
-  const local = () => buildPendantSdf(vertices, triangles, extent, SDF_SIZE);
+function requestSdf(vertices, triangles, extent, size = SDF_SIZE) {
+  const local = () => buildPendantSdf(vertices, triangles, extent, size);
   return new Promise((resolve) => {
     const w = sdfWorker();
     if (!w) { resolve(local()); return; }
     const id = ++jobSeq;
     jobs.set(id, { resolve, local });
-    w.postMessage({ id, vertices, triangles, extent, size: SDF_SIZE });
+    w.postMessage({ id, vertices, triangles, extent, size });
   });
 }
 
@@ -260,12 +260,13 @@ export class TracedPendant {
 
   // The distance map for a mesh, built from its rig-space outline. One is
   // built at a time; a request that is no longer wanted by the time its turn
-  // comes (or by the time it is done) resolves to null.
-  async buildSdf(mesh, info, wanted = () => true) {
+  // comes (or by the time it is done) resolves to null. `size` is the map's
+  // width in texels: a pendant drawn small can do with a smaller one.
+  async buildSdf(mesh, info, wanted = () => true, size = SDF_SIZE) {
     while (this.building) { await this.building; if (!wanted()) return null; }
     const t0 = performance.now(), n = mesh.vertices.length, pos = new Float32Array(n);
     for (let i = 0; i < n; i += 3) { pos[i] = mesh.vertices[i]; pos[i + 1] = -mesh.vertices[i + 1]; pos[i + 2] = info.thickness / 2 - mesh.vertices[i + 2]; }
-    this.building = requestSdf(pos, mesh.triangles, info.extent * 1.2);
+    this.building = requestSdf(pos, mesh.triangles, info.extent * 1.2, size);
     const sdf = await this.building;
     this.building = null;
     return wanted() ? { ...sdf, ms: performance.now() - t0 } : null;
