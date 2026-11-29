@@ -72,7 +72,6 @@ export default function Home() {
           <div className="halo-closing rise">
             <Image src={CLOSING_IMAGE.src} alt={CLOSING_IMAGE.alt} fill sizes="100vw" />
             <div className="halo-closing-copy">
-              <span className="halo-chip">{CLOSING_IMAGE.caption}</span>
               <h2 className="halo-h2">Your sky is waiting</h2>
               <DesignLink className="btn halo-btn-light">Design yours</DesignLink>
             </div>

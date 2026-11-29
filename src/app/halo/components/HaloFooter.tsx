@@ -1,5 +1,4 @@
 import Link from 'next/link';
-import { Wordmark } from '@/components/Logo';
 import { DESIGN_PATH } from '../content';
 import DesignLink from './DesignLink';
 
@@ -13,11 +12,6 @@ export default function HaloFooter() {
   return (
     <footer className="halo-foot">
       <div className="halo-foot-top">
-        <div className="halo-foot-lead">
-          <Wordmark />
-          <p className="halo-foot-line">Wear the sky you were born under.</p>
-          <DesignLink className="btn halo-btn-light">Design yours</DesignLink>
-        </div>
         {COLUMNS.map((c) => (
           <nav key={c.title} aria-label={c.title}>
             <h3>{c.title}</h3>
