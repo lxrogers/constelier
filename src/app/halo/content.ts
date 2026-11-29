@@ -4,15 +4,21 @@ import type { BirthData } from '@/lib/natal-chords';
 export const DESIGN_PATH = '/chart';
 
 // The bench film in the "Handcrafted in Brooklyn" section: the same clip at
-// two sizes, each as HEVC with an H.264 fallback (public/video).
+// two sizes (1080p, and 720p for narrow screens), each as AV1, then HEVC, then
+// H.264; a browser takes the first it can play (public/video, made with
+// ffmpeg from the Final Cut master).
+const NARROW = '(max-width: 860px)';
+const AV1 = 'video/mp4; codecs="av01.0.08M.10"', HEVC = 'video/mp4; codecs="hvc1"', H264 = 'video/mp4';
 export const MAKER_FILM = {
   poster: '/video/maker-poster.jpg',
   label: 'At the bench: shaping a pendant with a rotary tool, then the finished piece on its chain',
   sources: [
-    { src: '/video/maker-480-hevc.mp4', type: 'video/mp4; codecs="hvc1"', media: '(max-width: 860px)' },
-    { src: '/video/maker-480.mp4', type: 'video/mp4', media: '(max-width: 860px)' },
-    { src: '/video/maker-720-hevc.mp4', type: 'video/mp4; codecs="hvc1"' },
-    { src: '/video/maker-720.mp4', type: 'video/mp4' },
+    { src: '/video/maker-720-av1.mp4', type: AV1, media: NARROW },
+    { src: '/video/maker-720-hevc.mp4', type: HEVC, media: NARROW },
+    { src: '/video/maker-720.mp4', type: H264, media: NARROW },
+    { src: '/video/maker-1080-av1.mp4', type: AV1 },
+    { src: '/video/maker-1080-hevc.mp4', type: HEVC },
+    { src: '/video/maker-1080.mp4', type: H264 },
   ],
 };
 
