@@ -8,6 +8,7 @@ import { createQuoteRequest } from '@/lib/quotes/requests';
 import { thisEnv, adminUrl } from '@/lib/admin/env';
 import { allow, clientIp } from '@/lib/rate-limit';
 import { sendAlert } from '@/lib/alerts';
+import { textOwnerAboutRequest } from '@/lib/quotes/notify';
 
 // The configurator's last step: saves who asked for a quote and the design
 // they made. The maker answers by hand from the admin panel.
@@ -63,12 +64,11 @@ export async function POST(request: Request) {
     } catch (err) {
       console.error('Could not store the quote request thumbnail:', (err as Error).message);
     }
-    await sendAlert({
-      level: 'info',
-      title: `New quote request from ${firstName}`,
-      detail: adminUrl(thisEnv(), `/requests/${saved.request.id}`, request),
-      key: `quote:${saved.request.id}`,
-    });
+    const link = adminUrl(thisEnv(), `/requests/${saved.request.id}`, request);
+    await Promise.all([
+      sendAlert({ level: 'info', title: `New quote request from ${firstName}`, detail: link, key: `quote:${saved.request.id}` }),
+      textOwnerAboutRequest({ firstName, channel, link }),
+    ]);
   });
 
   return Response.json({ ok: true });

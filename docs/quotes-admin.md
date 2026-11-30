@@ -6,7 +6,8 @@ How a request becomes an order, and what has to be switched on for each part.
 
 1. **Request.** The configurator's last step posts to `/api/quote-requests`.
    That saves the customer (found by email or phone, or added), their design
-   and a `quote_requests` row, and pings `ALERT_WEBHOOK_URL` if it is set.
+   and a `quote_requests` row, pings `ALERT_WEBHOOK_URL` if it is set and
+   texts `OWNER_NOTIFY_PHONE` if it is set.
 2. **Conversation.** In `/admin` you read the request and write back by email
    or text. Every message either way is a row in `messages`.
 3. **Pendant page.** "Start pendant page" makes a draft offer filled in from
@@ -83,6 +84,9 @@ Nothing below is set up yet. Each is independent.
    Requests are checked against Twilio's signature. A text from a number
    that is not a customer yet adds one, so it can be answered.
 4. Delivery updates arrive at `/api/messaging/twilio/status` on their own.
+5. To get a text yourself when a request comes in, set `OWNER_NOTIFY_PHONE`
+   to your own number (Production only, unless you want staging's too). The
+   text names the person and links to their request in `/admin`.
 
 Webhooks point at the live site only: staging sits behind Vercel's login, so
 Twilio and SendGrid cannot reach it. A reply from someone who only exists in
