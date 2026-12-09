@@ -6,9 +6,9 @@
 import { useEffect, useRef } from 'react';
 
 export default function InView({
-  as: Tag = 'div', className, children, style,
+  as: Tag = 'div', id, className, children, style,
 }: {
-  as?: keyof React.JSX.IntrinsicElements; className?: string; children: React.ReactNode; style?: React.CSSProperties;
+  as?: keyof React.JSX.IntrinsicElements; id?: string; className?: string; children: React.ReactNode; style?: React.CSSProperties;
 }) {
   const ref = useRef<HTMLElement>(null);
   useEffect(() => {
@@ -22,5 +22,5 @@ export default function InView({
     return () => io.disconnect();
   }, []);
   const T = Tag as React.ElementType;
-  return <T ref={ref} className={`inview ${className || ''}`} style={style}>{children}</T>;
+  return <T ref={ref} id={id} className={`inview ${className || ''}`} style={style}>{children}</T>;
 }

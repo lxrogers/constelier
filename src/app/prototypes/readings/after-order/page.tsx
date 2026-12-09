@@ -21,7 +21,7 @@ export default function AfterOrderPreview() {
           <div className="bag-row bag-row-total"><span>Total</span><span>$751.24</span></div>
         </div>
 
-        <ReadingUpsell force />
+        <ReadingUpsell force skipped />
 
         <Link href="/prototypes/readings" className="shop-btn">Back to the prototypes</Link>
         <LegalLinks />

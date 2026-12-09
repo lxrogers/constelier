@@ -9,12 +9,14 @@ import './readings.css';
 
 // Prototype: after the order, offer the reading to anyone who skipped it,
 // or confirm it to anyone who added it. Shown only with the prototype on.
-export default function ReadingUpsell({ force = false }: { force?: boolean }) {
+// `force` shows it with the prototype off; `skipped` shows the offer even
+// when a reading is in the bag (for the preview page).
+export default function ReadingUpsell({ force = false, skipped = false }: { force?: boolean; skipped?: boolean }) {
   const { on: pilotOn, chosen, lead } = usePilot();
   const on = pilotOn || force;
   const [asked, setAsked] = useState(false);
   if (!on) return null;
-  const picked = chosen ? astrologerBySlug(chosen.slug) : null;
+  const picked = chosen && !skipped ? astrologerBySlug(chosen.slug) : null;
 
   if (picked) {
     return (

@@ -73,7 +73,7 @@ export default async function WithAstrologer({ params }: { params: Promise<{ slu
           </div>
         </InView>
 
-        <InView as="section" className="halo-sec">
+        <InView as="section" id="how" className="halo-sec">
           <div className="halo-intro">
             <h2 className="halo-h2 rise">How it works</h2>
           </div>
@@ -96,7 +96,7 @@ export default async function WithAstrologer({ params }: { params: Promise<{ slu
           </ol>
         </InView>
 
-        <InView as="section" className="halo-sec">
+        <InView as="section" id="reading" className="halo-sec">
           <div className="with-sample">
             <div className="with-sample-head rise">
               <h2 className="halo-h2">One line, read</h2>

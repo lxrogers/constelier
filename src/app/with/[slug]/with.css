@@ -106,3 +106,6 @@
   .with-note-portrait { max-width: 320px; }
   .with-steps { grid-template-columns: 1fr; gap: 28px; }
 }
+
+/* Footer links to #how and #reading land below the pinned nav. */
+.with [id] { scroll-margin-top: var(--nav-h); }

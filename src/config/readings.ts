@@ -89,14 +89,14 @@ export const ASTROLOGERS: Astrologer[] = [
     name: 'Ines Duarte',
     first: 'Ines',
     initial: 'I',
-    style: 'Short, warm and practical',
+    style: 'Warm and practical',
     priceCents: 3000,
     portraitSrc: null,
     bio: [
-      'Ines keeps it short. Her readings take each line in a paragraph and end with one thing to try, so you can come back to it on an ordinary day.',
+      'Ines writes plainly. Each line in your pendant gets its own short section, and each ends with one thing to try, so you can come back to it on an ordinary day.',
       'Placeholder bio: a real partner’s own words go here.',
     ],
-    note: 'A reading should fit on the fridge. One line, one paragraph, one thing to try.',
+    note: 'A reading should be easy to come back to. One line, one section, one thing to try.',
     sample: {
       aspect: 'Sun sextile Mars',
       glyph: '⚹',
