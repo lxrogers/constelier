@@ -8,6 +8,7 @@ import { SHIP_WITHIN_TEXT } from '@/lib/commerce/shop-terms';
 import LegalLinks from '@/components/LegalLinks';
 import { trackFunnel } from '@/lib/analytics';
 import { FINAL_SALE_SHORT } from '@/app/legal/policy';
+import ReadingBagRow from './ReadingBagRow';
 import '../bag.css';
 
 export default function BagView() {
@@ -78,6 +79,7 @@ export default function BagView() {
                   </div>
                 </li>
               ))}
+              <ReadingBagRow offerIds={items.flatMap((i) => (i.offer ? [i.offer.offerId] : []))} />
             </ul>
 
             <div className="bag-summary">

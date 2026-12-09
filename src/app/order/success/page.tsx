@@ -4,6 +4,7 @@ import { fulfillCheckout } from '@/lib/commerce/fulfillment';
 import { formatUSD } from '@/lib/commerce/format';
 import { formatOrderNumber } from '@/lib/commerce/orders';
 import ClearBag from './ClearBag';
+import ReadingUpsell from '@/components/readings/ReadingUpsell';
 import LegalLinks from '@/components/LegalLinks';
 import { SHIP_WITHIN_TEXT } from '@/lib/commerce/shop-terms';
 import '../../bag/bag.css';
@@ -79,6 +80,8 @@ export default async function OrderSuccessPage({ searchParams }: {
             </p>
           </div>
         )}
+
+        <ReadingUpsell />
 
         <Link href="/chart" className="shop-btn">Back to Constelier</Link>
         <LegalLinks />

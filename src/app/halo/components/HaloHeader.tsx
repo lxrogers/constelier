@@ -4,10 +4,10 @@ import ThemeToggle from '@/components/ThemeToggle';
 import DesignLink from './DesignLink';
 
 // A plain full-width bar that stays pinned to the top of the page.
-export default function HaloHeader() {
+export default function HaloHeader({ homeHref = '#top' }: { homeHref?: string } = {}) {
   return (
     <header className="halo-nav">
-      <a href="#top" className="halo-home" aria-label="Constelier home"><Wordmark /></a>
+      <a href={homeHref} className="halo-home" aria-label="Constelier home"><Wordmark /></a>
       <div className="halo-nav-end">
         <ThemeToggle />
         <BagLink />

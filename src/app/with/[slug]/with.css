@@ -1,0 +1,108 @@
+/* A co-branded page for an astrologer (prototype). Built on the homepage's
+   styles (halo.css): same nav, type, picture cards and footer. */
+
+.with-hero {
+  display: grid;
+  grid-template-columns: 55fr 45fr;
+  gap: clamp(28px, 4vw, 64px);
+  align-items: center;
+  padding: clamp(20px, 3vw, 40px) var(--pad) 0;
+}
+.with-hero-media {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  max-height: calc(100svh - var(--nav-h) - 48px);
+  width: 100%;
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: var(--tile);
+}
+.with-hero-media img { object-fit: cover; }
+.with-hero-copy { display: flex; flex-direction: column; gap: 24px; padding-bottom: 24px; }
+.with-hero-copy .halo-h1 { font-size: clamp(44px, 4.8vw, 76px); text-wrap: balance; }
+.with-hero-copy .halo-lede { color: var(--ink-2); }
+
+/* The collaboration's lockup: the wordmark's caps, "with", their name. */
+.with-lockup {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  font-family: var(--font-wordmark);
+  font-weight: 500;
+  font-size: 15px;
+  letter-spacing: 0.18em;
+}
+.with-lockup-with {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 17px;
+  letter-spacing: 0;
+  color: var(--ink-2);
+}
+
+.with-cta { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
+.with-cta-note { font-size: 14px; color: var(--ink-2); }
+
+.with-note {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+  gap: clamp(28px, 5vw, 80px);
+  align-items: center;
+  max-width: 1100px;
+  margin: 0 auto;
+  width: 100%;
+}
+.with-note-copy { margin: 0; display: flex; flex-direction: column; gap: 24px; }
+.with-note-copy blockquote { margin: 0; font-size: clamp(28px, 3vw, 44px); line-height: 1.15; }
+.with-note-copy figcaption { display: flex; flex-direction: column; gap: 2px; }
+.with-note-name { font-size: 16px; }
+.with-note-style { font-size: 14px; color: var(--ink-2); }
+
+.with-steps {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+  max-width: 1100px;
+  margin: 0 auto;
+  width: 100%;
+}
+.with-steps li {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+.with-step-n { font-family: var(--serif); font-size: 28px; line-height: 1; color: var(--ink-2); }
+
+.with-sample {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: clamp(28px, 5vw, 80px);
+  max-width: 1100px;
+  margin: 0 auto;
+  width: 100%;
+}
+.with-sample-head { display: flex; flex-direction: column; gap: 20px; }
+.with .rd-sample figcaption, .with .rd-sample-aspect { color: var(--ink-2); }
+.with .rd-sample blockquote p, .with .rd-sample-aspect span { color: var(--ink); }
+
+.with-proto {
+  margin: 40px auto 0;
+  padding: 0 var(--pad);
+  max-width: 900px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--ink-2);
+}
+
+@media (max-width: 860px) {
+  .with-hero { grid-template-columns: 1fr; padding: 0; gap: 28px; }
+  .with-hero-media { border-radius: 0; aspect-ratio: 4 / 4.4; max-height: none; }
+  .with-hero-copy { padding: 0 var(--pad); }
+  .with-note, .with-sample { grid-template-columns: 1fr; }
+  .with-note-portrait { max-width: 320px; }
+  .with-steps { grid-template-columns: 1fr; gap: 28px; }
+}

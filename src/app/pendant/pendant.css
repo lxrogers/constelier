@@ -337,3 +337,38 @@
   .pdp-bar-what { font-size: 12px; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .pdp-bar .pdp-checkout { min-height: 46px; padding: 0 26px; font-size: 15px; }
 }
+
+/* ── Reading (prototype, see config/readings.ts) ───────────── */
+.pdp-reading-row { position: relative; display: flex; }
+.pdp-reading-row > .pdp-size { flex: 1; min-width: 0; }
+.pdp-reading-row.has-about > .pdp-size { padding-right: 96px; }
+.pdp-reading .pdp-size-mm { display: flex; align-items: baseline; gap: 8px; }
+.pdp-reading-price { font-weight: 400; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.pdp-reading-about {
+  position: absolute;
+  top: 50%;
+  right: 14px;
+  transform: translateY(-50%);
+  padding: 6px 12px;
+  border: 1px solid var(--dk-line, #d9d1c1);
+  border-radius: 999px;
+  background: none;
+  font: inherit;
+  font-size: 13px;
+  color: var(--ink-2);
+  cursor: pointer;
+}
+.pdp-reading-about:hover { color: var(--ink); border-color: var(--dk-ink-5, #b9b0a0); }
+.pdp-reading-more {
+  margin: 12px 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 16px;
+  font-size: 13px;
+  color: var(--ink-2);
+}
+/* The portrait sits where the size disc does; keep the disc's ring off it. */
+.pdp-reading .pdp-size-disc .rd-portrait span,
+.pdp-reading .pdp-size.on .pdp-size-disc .rd-portrait span { border: 0; aspect-ratio: auto; border-radius: 0; }
+.pdp-reading .pdp-size.on .pdp-size-disc .rd-portrait { border-color: var(--dk-ink, #2c2c2c); }

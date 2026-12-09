@@ -9,6 +9,7 @@ import { formatUSD } from '@/lib/commerce/format';
 import { describeDesign, designQuery } from '@/lib/commerce/design';
 import { OFFER_PREVIEW_KEY, type OfferPreview } from '@/lib/commerce/offer';
 import { requestSnapshot } from './design-snapshot';
+import ReadingQuoteNote from '@/components/readings/ReadingQuoteNote';
 import './QuoteRequestPanel.css';
 
 function InstagramGlyph() {
@@ -148,6 +149,8 @@ export default function QuoteRequestPanel({ canvasRef, submitted, onSubmitted }:
           </div>
         ))}
       </dl>
+
+      <ReadingQuoteNote />
 
       <form onSubmit={handleSubmit}>
         <div className="form-group">

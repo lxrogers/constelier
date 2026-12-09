@@ -16,6 +16,9 @@ import MakerNote from './MakerNote';
 import MetalPicker from './MetalPicker';
 import SizePicker from './SizePicker';
 import OfferDetails from './OfferDetails';
+import ReadingPicker from './ReadingPicker';
+import { pilot, usePilot } from '@/lib/readings/pilot';
+import { astrologerBySlug } from '@/config/readings';
 import '../pendant.css';
 
 // One customer's pendant page: photos, a note, metal and size, the price
@@ -30,7 +33,16 @@ export default function OfferView({ offer: base, preview = false }: { offer: Pen
   const [bagError, setBagError] = useState('');
 
   const metal = offer.metals.find((m) => m.id === metalId) ?? offer.metals[0];
-  const price = offer.prices[metal.id]?.[mm] ?? 0;
+  const pendantPrice = offer.prices[metal.id]?.[mm] ?? 0;
+  // Prototype: an astrologer's reading beside the pendant (config/readings.ts).
+  const readings = usePilot();
+  const [readingSlug, setReadingSlug] = useState<string | null>(null);
+  useEffect(() => {
+    if (readings.chosen?.offerId === offer.id) setReadingSlug(readings.chosen.slug);
+  }, [readings.chosen, offer.id]);
+  const reading = readings.on ? astrologerBySlug(readingSlug) : null;
+  const price = pendantPrice + (reading && pendantPrice ? reading.priceCents : 0);
+  const what = `${metal.name} · ${mm} mm · ${reading ? `reading by ${reading.name}` : 'chain included'}`;
   const { images, standIn } = useMemo(() => offerImages(offer, metal.tone, mm), [offer, metal.tone, mm]);
 
   const figure = useNatalFigure(offer.birth, offer.aspects);
@@ -73,10 +85,11 @@ export default function OfferView({ offer: base, preview = false }: { offer: Pen
         title: 'Aspect Pendant',
         subtitle: `${offer.subtitle} · ${metal.short} · ${mm} mm`,
         thumbnail: ownThumbnail ?? images[0]?.src ?? null,
-        unitAmount: price,
+        unitAmount: pendantPrice,
         offer: { offerId: offer.id, metal: metal.id, mm },
       });
-      trackFunnel('added_to_bag', { price });
+      if (readings.on) pilot.choose(reading ? { slug: reading.slug, offerId: offer.id } : null);
+      trackFunnel('added_to_bag', { price: pendantPrice });
       // Straight on to the bag, where checkout starts.
       router.push('/bag');
     } catch (err) {
@@ -117,11 +130,19 @@ export default function OfferView({ offer: base, preview = false }: { offer: Pen
             selected={mm}
             onSelect={setMm}
           />
+          {readings.on && readings.mode !== 'off' && (
+            <ReadingPicker
+              mode={readings.mode === 'choice' ? 'choice' : 'featured'}
+              lead={readings.lead}
+              selected={readingSlug}
+              onSelect={setReadingSlug}
+            />
+          )}
 
           <div className="pdp-buy">
             <div className="pdp-price-row">
               <span className="pdp-price">{price ? formatUSD(price) : 'No price yet'}</span>
-              <span className="pdp-price-what">{metal.name} · {mm} mm · chain included</span>
+              <span className="pdp-price-what">{what}</span>
             </div>
             {bagButton}
             {bagState === 'error' && <p className="pdp-error" role="alert">{bagError}</p>}
@@ -136,7 +157,7 @@ export default function OfferView({ offer: base, preview = false }: { offer: Pen
       <div className="pdp-bar">
         <div className="pdp-bar-text">
           <span className="pdp-bar-price">{price ? formatUSD(price) : 'No price yet'}</span>
-          <span className="pdp-bar-what">{metal.short} · {mm} mm</span>
+          <span className="pdp-bar-what">{metal.short} · {mm} mm{reading ? ` · reading by ${reading.first}` : ''}</span>
         </div>
         {bagButton}
       </div>
