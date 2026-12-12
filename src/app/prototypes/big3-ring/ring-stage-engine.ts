@@ -14,6 +14,9 @@ import {
   lerpAngle, layoutOffsets, offsetToAngle, formatPosition, formatHouse,
   markerProfile, ringHalfHeight, bandMotion, layoutGaps, buildBandMesh, buildMarkerMesh, buildWholeMesh,
 } from '@/modules/prototypes/big3-ring';
+import defaults from '@/config/pendant-defaults.json';
+import { createRingSurface } from '../celestial/ring-surface';
+import { loadNatalSettings, natalBand } from '@/modules/prototypes/celestial-natal.mjs';
 import type { Big3, RingDesign, ViewMode } from './types';
 
 export interface RingStageElements {
@@ -69,22 +72,44 @@ export async function createRingStage(els: RingStageElements, initialDesign: Rin
 
   // ── 3D scene ───────────────────────────────────────────────
 
+  const settings = initialDesign.celestial ? await loadNatalSettings() : null;
   const viewer = new PendantViewer(els.gl, {
     enableControls: false,
     enableEdges: false,
     enableGroundPlane: false,
     enableHDRI: true,
     hdriPath: '/softbox-2k.hdr',
-    enablePostProcessing: true,
+    traced: !!settings,
+    enablePostProcessing: !settings,
     background: null,
-    roughness: 0,
+    roughness: settings ? 0.52 : 0,
   });
   viewer.scene.background = null;
+  const surface = settings ? createRingSurface() : null;
+  if (surface) {
+    surface.visible = true;
+    viewer.scene.add(surface);
+    viewer.renderer.shadowMap.enabled = true;
+    viewer.renderer.shadowMap.type = THREE.VSMShadowMap;
+    viewer._sideLight2.castShadow = false;
+    const shadow = viewer._sideLight.shadow;
+    shadow.mapSize.set(1024, 1024);
+    shadow.radius = 8; shadow.blurSamples = 12;
+    Object.assign(shadow.camera, { left: -145, right: 145, top: 145, bottom: -145 });
+    shadow.camera.updateProjectionMatrix();
+    viewer.traced.setEnvRotation(defaults.hdriRx, defaults.hdriRy);
+    // Upright settings need reflections from their own surface normals. The
+    // pendant's extruded outline cannot represent the sides of these forms.
+    const gold = viewer.traced.goldMat;
+    gold.defines = { ...gold.defines, STUDIO_RING: 1 };
+    gold.transparent = false;
+    gold.needsUpdate = true;
+  }
   if (viewer.scene.environmentRotation !== undefined) {
     viewer.scene.environmentRotation.set(344 * Math.PI / 180, 308 * Math.PI / 180, 0);
   }
   viewer.fitToRegionExact(VH / 2 / PX_PER_MM * K, 0); // also rebuilds the composer for this camera
-  viewer.addShadowPlane(-0.5);
+  if (!settings) viewer.addShadowPlane(-0.5);
   viewer.pendantGroup.scale.setScalar(K);
 
   const taaPass = viewer.composer?.passes.find((pass: any) => 'sampleLevel' in pass) as unknown as { sampleLevel: number } | undefined;
@@ -121,7 +146,8 @@ export async function createRingStage(els: RingStageElements, initialDesign: Rin
     parts[name] = null;
     if (!meshData) return;
     const mesh: THREE.Mesh = viewer.createMesh(meshData);
-    if (name !== 'band' && name !== 'whole') {
+    if (settings) mesh.material = viewer.traced.goldMat;
+    else if (name !== 'band' && name !== 'whole') {
       if (!markerMat) {
         markerMat = (mesh.material as THREE.Material).clone();
         markerMat.polygonOffset = true;
@@ -135,17 +161,17 @@ export async function createRingStage(els: RingStageElements, initialDesign: Rin
   }
 
   function rebuildMeshes() {
-    const key = [design.asc, design.sun, design.moon, design.width, design.thickness, design.size, design.relief].join('|');
+    const key = [design.celestial, design.asc, design.sun, design.moon, design.width, design.thickness, design.size, design.relief].join('|');
     if (key === builtKey) return;
     builtKey = key;
-    bandMode = bandMotion(design) as typeof bandMode;
+    bandMode = design.celestial ? 'rebuild' : bandMotion(design) as typeof bandMode;
     bandBuiltAt = '';
     if (bandMode !== 'rebuild') setPart('band', buildBandMesh(design, 180, 180));
     for (const kind of ['asc', 'sun', 'moon'] as const) {
-      setPart(kind, buildMarkerMesh(kind, design));
+      setPart(kind, settings ? settings[kind] : buildMarkerMesh(kind, design));
       profiles[kind] = markerProfile(kind, design[kind], design.size, design.width);
     }
-    halfHeight = ringHalfHeight(design);
+    halfHeight = settings ? 3.72 : ringHalfHeight(design);
     // the ring's axis is vertical: lift it so its widest shape rests on the table
     viewer.pendantGroup.position.y = K * halfHeight;
   }
@@ -157,7 +183,7 @@ export async function createRingStage(els: RingStageElements, initialDesign: Rin
   function placeParts(p: Pose) {
     // at rest: one continuous piece, built once for where everything has landed
     const atRest = !move;
-    if (atRest) {
+    if (atRest && !design.celestial) {
       const key = `${builtKey}|${p.sunOff}|${p.moonOff}`;
       if (key !== wholeKey) {
         wholeKey = key;
@@ -182,7 +208,7 @@ export async function createRingStage(els: RingStageElements, initialDesign: Rin
     if (bandMode === 'rebuild') {
       const at = `${p.sunOff}|${p.moonOff}`;
       if (at !== bandBuiltAt) {
-        setPart('band', buildBandMesh(design, p.sunOff, p.moonOff));
+        setPart('band', settings ? natalBand(p.sunOff, p.moonOff, settings.profile) : buildBandMesh(design, p.sunOff, p.moonOff));
         bandBuiltAt = at;
       }
     } else if (parts.band) {
@@ -226,7 +252,7 @@ export async function createRingStage(els: RingStageElements, initialDesign: Rin
   }
 
   function targetPose(b: Big3): Pose {
-    const gaps = layoutGaps(design);
+    const gaps = design.celestial ? { bodyGap: 54, ascGap: 32 } : layoutGaps(design);
     const off = layoutOffsets(b, gaps.bodyGap, gaps.ascGap);
     return { asc: b.asc.deg, sun: b.sun.deg, moon: b.moon.deg, sunOff: off.sun, moonOff: off.moon };
   }
@@ -314,8 +340,9 @@ export async function createRingStage(els: RingStageElements, initialDesign: Rin
     camera.position.set(camDir.x * CAM_DIST, midY + camDir.y * CAM_DIST, camDir.z * CAM_DIST);
     // straight down, screen-up is "away" on the table; it turns with the view from there
     camera.up.copy(camUp.set(0, 0, -1).applyQuaternion(camQ));
+    if (settings && !view.showWheel && Math.abs(camDir.y) < .999) camera.up.copy(UP);
     camera.lookAt(0, midY, 0);
-    camera.zoom = zoom;
+    camera.zoom = zoom * (settings && !view.showWheel ? 1.85 : 1);
     // seen from above, the shadow lands well clear of the ring and muddies the chart: keep it faint until tilted
     viewer.setShadowOpacity(0.07 + 0.12 * Math.min(1, tiltFromTop() / 50));
     camera.updateProjectionMatrix();
@@ -504,7 +531,7 @@ export async function createRingStage(els: RingStageElements, initialDesign: Rin
     // Side-on the shapes are hidden in the band's thickness (they only widen
     // it), so mark where each one starts and ends. Gone once the ring tilts.
     const flat = Math.max(0, 1 - tiltFromTop() / 18);
-    if (flat > 0) {
+    if (flat > 0 && !design.celestial) {
       ctx.globalAlpha = flat * level;
       ctx.strokeStyle = '#4a3a12';
       ctx.lineWidth = 1.1;
@@ -522,8 +549,8 @@ export async function createRingStage(els: RingStageElements, initialDesign: Rin
       ctx.globalAlpha = level;
     }
 
-    // a small drawing of each shape beside its place on the band, face-on
-    for (const it of items) {
+    // The inclined celestial settings already show their silhouettes from above.
+    for (const it of design.celestial ? [] : items) {
       const prof = profiles[it.kind];
       const [ix, iy] = polar(ICON_R, it.a, lift(it.a));
       ctx.fillStyle = '#5a524a';
@@ -695,6 +722,13 @@ export async function createRingStage(els: RingStageElements, initialDesign: Rin
     setChart(next) {
       big3 = next;
       const to = targetPose(next);
+      if (settings) {
+        const sun = turnTo(to.sunOff), moon = turnTo(to.moonOff);
+        const azimuth = Math.atan2(Math.cos(sun)+Math.cos(moon), Math.sin(sun)+Math.sin(moon));
+        design = { ...design, tiltDir: -azimuth * 180 / Math.PI };
+        if (!pose) camQ.copy(tiltView().q);
+        else aimTilt(TILT_MS);
+      }
       if (!pose) {
         pose = to;
         requestFrame();
@@ -773,6 +807,11 @@ export async function createRingStage(els: RingStageElements, initialDesign: Rin
       observer.disconnect();
       for (const name of Object.keys(parts) as PartName[]) setPart(name, null);
       markerMat?.dispose();
+      if (surface) {
+        surface.geometry.dispose(); surface.material.map?.dispose(); surface.material.dispose();
+        viewer._sideLight.shadow.dispose();
+        viewer._hdrTexture?.dispose();
+      }
       try { viewer.dispose(); } catch {}
     },
   };

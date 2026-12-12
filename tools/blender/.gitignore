@@ -2,3 +2,5 @@ hdri/
 meshes/
 renders/
 .venv/
+film/
+.pylibs/

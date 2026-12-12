@@ -1,0 +1,35 @@
+/* /account and /account/sign-in. Card and button styles come from bag.css. */
+.account-form { display: flex; flex-direction: column; gap: 12px; }
+.account-field { display: flex; flex-direction: column; gap: 6px; }
+.account-field label {
+  font-size: 12px;
+  color: #7a7568;
+}
+.account-field input {
+  font-family: inherit;
+  font-size: 16px;
+  padding: 10px 12px;
+  border: 1px solid #ddd6ca;
+  border-radius: 8px;
+  background: white;
+  color: var(--ink, #3a3834);
+}
+.account-field input:focus { outline: none; border-color: #8b7d6b; }
+.account-code { letter-spacing: 0.3em; font-variant-numeric: tabular-nums; }
+.account-lede { font-size: 14px; line-height: 1.5; color: #5a5548; }
+.account-fine { font-size: 12px; line-height: 1.5; color: #7a7568; }
+.account-row { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; color: #3a3630; }
+.account-row span:first-child { color: #7a7568; }
+.account-section { display: flex; flex-direction: column; gap: 8px; padding-top: 12px; border-top: 1px solid #ede8de; }
+.account-section h2 { font-size: 13px; font-weight: 500; color: #3a3630; }
+.account-requests { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+.account-request { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; color: #3a3630; }
+.account-request time { color: #7a7568; font-size: 13px; white-space: nowrap; }
+.account-actions { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; }
+.account-text-btn {
+  background: none; border: none; padding: 0; cursor: pointer;
+  font-family: inherit; font-size: 13px; color: #7a7568;
+  text-decoration: underline; text-underline-offset: 2px;
+}
+.account-text-btn:hover { color: #3a3630; }
+.account-link { color: inherit; text-underline-offset: 2px; }

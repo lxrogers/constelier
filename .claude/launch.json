@@ -1,0 +1,55 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "dev",
+      "runtimeExecutable": "/usr/local/bin/npm",
+      "runtimeArgs": [
+        "run",
+        "dev"
+      ],
+      "port": 3000
+    },
+    {
+      "name": "dev-3010",
+      "runtimeExecutable": "/bin/sh",
+      "runtimeArgs": [
+        "-c",
+        "cd /private/tmp/claude-501/-Users-lxrogers--claude-spares-spare-8PLpyA/4f2c1e96-a53a-4482-aae0-8c8576a9c071/scratchpad/app && /usr/local/bin/npx next dev --webpack -p ${PORT:-3010}"
+      ],
+      "port": 3010
+    },
+    {
+      "name": "hero",
+      "runtimeExecutable": "/bin/sh",
+      "runtimeArgs": [
+        "-c",
+        "cd /Users/lxrogers/Dev/Constelier/.claude/worktrees/homepage-hero && /usr/local/bin/npx next dev -p ${PORT:-3020}"
+      ],
+      "port": 3020
+    },
+    {
+      "name": "lab-fix",
+      "runtimeExecutable": "/bin/sh",
+      "runtimeArgs": [
+        "-c",
+        "cd /Users/lxrogers/Dev/Constelier/.claude/worktrees/lab-fix && /usr/local/bin/npx next dev -p ${PORT:-3030}"
+      ],
+      "port": 3030
+    },
+    {
+      "name": "animatic",
+      "runtimeExecutable": "/usr/bin/python3",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "3041",
+        "--directory",
+        "/Users/lxrogers/Dev/Constelier/tools/blender",
+        "--bind",
+        "127.0.0.1"
+      ],
+      "port": 3041
+    }
+  ]
+}

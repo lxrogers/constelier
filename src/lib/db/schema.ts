@@ -129,6 +129,85 @@ export const messageTemplates = pgTable('message_templates', {
   updatedAt: updatedAt(),
 }, (t) => [uniqueIndex('message_templates_stage_channel_key').on(t.stage, t.channel)]);
 
+// ── Accounts (Better Auth) ──────────────────────────────────────────────
+//
+// Sign-in is by a code texted to the phone number; there are no passwords.
+// A quote request creates the user with an unverified number, and the first
+// code sent to that number claims the account. Google or Apple sign-in can
+// be linked to the same user later (the `accounts` table). Field names here
+// are what Better Auth expects; see src/lib/auth/server.ts.
+
+export const users = pgTable('users', {
+  id: text('id').primaryKey(),
+  name: text('name').notNull(),
+  // Phone-only accounts get a placeholder (see placeholderEmail in auth/phone.ts).
+  email: text('email').notNull(),
+  emailVerified: boolean('email_verified').notNull().default(false),
+  image: text('image'),
+  phoneNumber: text('phone_number'),
+  phoneNumberVerified: boolean('phone_number_verified'),
+  createdAt: createdAt(),
+  updatedAt: updatedAt(),
+}, (t) => [
+  uniqueIndex('users_email_key').on(t.email),
+  uniqueIndex('users_phone_number_key').on(t.phoneNumber),
+]);
+
+export const sessions = pgTable('sessions', {
+  id: text('id').primaryKey(),
+  userId: text('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
+  token: text('token').notNull(),
+  expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+  ipAddress: text('ip_address'),
+  userAgent: text('user_agent'),
+  createdAt: createdAt(),
+  updatedAt: updatedAt(),
+}, (t) => [uniqueIndex('sessions_token_key').on(t.token), index('sessions_user_idx').on(t.userId)]);
+
+// One row per sign-in method linked to a user: "phone-number" is implicit,
+// social providers ("google", "apple") add a row here when linked.
+export const accounts = pgTable('accounts', {
+  id: text('id').primaryKey(),
+  userId: text('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
+  accountId: text('account_id').notNull(),
+  providerId: text('provider_id').notNull(),
+  accessToken: text('access_token'),
+  refreshToken: text('refresh_token'),
+  idToken: text('id_token'),
+  accessTokenExpiresAt: timestamp('access_token_expires_at', { withTimezone: true }),
+  refreshTokenExpiresAt: timestamp('refresh_token_expires_at', { withTimezone: true }),
+  scope: text('scope'),
+  password: text('password'),
+  createdAt: createdAt(),
+  updatedAt: updatedAt(),
+}, (t) => [index('accounts_user_idx').on(t.userId)]);
+
+// Short-lived one-time codes.
+export const verifications = pgTable('verifications', {
+  id: text('id').primaryKey(),
+  identifier: text('identifier').notNull(),
+  value: text('value').notNull(),
+  expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+  createdAt: createdAt(),
+  updatedAt: updatedAt(),
+}, (t) => [index('verifications_identifier_idx').on(t.identifier)]);
+
+// Each "Request my quote" from the configurator. The design travels as the
+// same spec the bag uses, so a quote can be turned into an order later.
+export const quoteRequests = pgTable('quote_requests', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  userId: text('user_id').references(() => users.id, { onDelete: 'set null' }),
+  firstName: text('first_name').notNull(),
+  channel: messageChannel('channel').notNull(),
+  contact: text('contact').notNull(),
+  spec: jsonb('spec').$type<DesignSpec>(),
+  geometry: jsonb('geometry').$type<DesignGeometry>(),
+  designQuery: text('design_query'),
+  createdAt: createdAt(),
+}, (t) => [index('quote_requests_user_idx').on(t.userId, t.createdAt)]);
+
+export type User = typeof users.$inferSelect;
+export type QuoteRequest = typeof quoteRequests.$inferSelect;
 export type Customer = typeof customers.$inferSelect;
 export type Design = typeof designs.$inferSelect;
 export type Order = typeof orders.$inferSelect;

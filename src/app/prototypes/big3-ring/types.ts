@@ -24,6 +24,7 @@ export interface BirthData {
 }
 
 export interface RingDesign {
+  celestial?: boolean;
   asc: string;        // style keys from modules/prototypes/big3-ring
   sun: string;
   moon: string;

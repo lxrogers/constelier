@@ -1,0 +1,10 @@
+.celestial-studio { background: #f3efe8; color: #322f29; min-height: 100svh; padding: clamp(18px, 4vw, 58px); display: flex; flex-direction: column; }
+.celestial-studio header, .celestial-studio footer, .celestial-studio nav { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.celestial-studio header { justify-content: space-between; border-bottom: 1px solid #cdc5b8; padding-bottom: 16px; }
+.celestial-studio h1 { font: normal clamp(30px, 4vw, 58px)/1.1 Georgia, serif; letter-spacing: -.045em; margin: 0; }
+.celestial-studio button { background: transparent; color: inherit; border: 1px solid #bcb2a2; border-radius: 24px; padding: 8px 14px; cursor: pointer; font: inherit; }
+.celestial-studio button[aria-pressed=true] { background: #37332d; border-color: #37332d; color: #fffaf0; }
+.celestial-stage { position: relative; flex: 1; min-height: 52svh; }
+.celestial-stage canvas { position: absolute; inset: 0; display: block; }
+.celestial-studio footer { border-top: 1px solid #cdc5b8; padding-top: 15px; font-size: 14px; }
+.celestial-studio footer span { margin-right: auto; }

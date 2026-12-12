@@ -28,6 +28,7 @@
     "@vercel/blob": "^2.9.0",
     "@vercel/speed-insights": "^2.1.0",
     "autoprefixer": "^10.4.24",
+    "better-auth": "^1.7.25",
     "circular-natal-horoscope-js": "^1.1.0",
     "d3-contour": "^4.0.3",
     "drizzle-orm": "^0.45.4",

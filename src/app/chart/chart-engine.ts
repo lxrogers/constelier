@@ -3,7 +3,7 @@
 // Imperative canvas/animation logic, called from React useEffect
 
 import { Horoscope, Origin } from '@/lib/horoscope';
-import { easeInOutCubic, easeOutQuartic } from '@/modules/easing';
+import { cubicBezier, easeInOutCubic, easeOutQuartic } from '@/modules/easing';
 import { polygonArea, buildPendantModel } from '@/modules/pendant-geometry';
 import { buildPreview, buildOutlineLoops, meshOptionsFor, pendantExtent, OUTLINE_STYLE_IDS, LIQUIDITY } from '@/modules/pendant-build';
 import { chordsFromHoroscope } from '@/lib/natal-chords';
@@ -48,6 +48,14 @@ const PLANET_NAMES = {
   neptune: 'Neptune', pluto: 'Pluto',
 };
 
+const ASPECT_VERBS: Record<string, string> = {
+  conjunction: 'conjunct',
+  sextile: 'sextile',
+  square: 'square',
+  trine: 'trine',
+  opposition: 'opposite',
+};
+
 const ASPECT_STYLES = {
   conjunction: { color: '#2c2c2c', width: 1.2, dash: [],     opacity: 0.5 },
   sextile:     { color: '#2c2c2c', width: 0.8, dash: [4, 4], opacity: 0.5 },
@@ -66,6 +74,33 @@ export interface ChartEngineOptions {
   // Drag to orbit the 3D pendant, scroll to zoom, double-click to reset
   // (lab only). Emits `pendant-camera` on window with the view direction.
   orbit?: boolean;
+  // false: leave the page's address alone (the homepage hero).
+  syncUrl?: boolean;
+  // For baking the chart to image frames (tools/blender): a fixed, larger
+  // drawing size for the 2D canvas in pixels, and more steps in the
+  // outline's thickening than the live page can afford.
+  canvasPx?: number;
+  growSteps?: number;
+  // The thickening outline's frames, made ahead of time for the chart about
+  // to be drawn (a list of frames, each a list of loops of [x, y]), or null to
+  // build them live. With them the outline can have many more steps than a
+  // device could build while it animates.
+  growFrames?: () => number[][][][] | null;
+  // The birth to open on, instead of the form's own: the first chart drawn is
+  // this one, with nothing drawn or built for another first.
+  birth?: { year: number; month: number; day: number; hour: number; minute: number; lat: number; lon: number };
+  // Draw the lines in while the planets are still spreading apart, not after
+  // (for a page that wants the pendant sooner).
+  eagerLines?: boolean;
+  // Open with the planets travelling in from another sky, instead of already
+  // in place: the first chart drawn is `from`'s, and everything then sweeps
+  // to the real birth over `ms`, the wheel making `wheel` extra turns and each
+  // planet named in `turns` that many extra circuits of the zodiac.
+  sweep?: { from: { year: number; month: number; day: number; hour: number; minute: number; lat: number; lon: number }; ms: number; wheel: number; turns: Record<string, number> };
+  // Start the gold this many ms before the lines finish drawing, ahead of
+  // the outline's thickening (which otherwise starts it). Only happens if the
+  // pendant's 3D build is ready by then.
+  pourLead?: number;
 }
 
 // What the reading is currently about: these aspect lines (and planets) are
@@ -88,6 +123,17 @@ export interface ChartEngine {
   // `draft`: a slider is mid-drag, so a quick build is fine; a call with
   // draft false afterwards settles it at full quality.
   setParams(next: Partial<PendantParams>, opts?: { draft?: boolean }): void;
+  // Redraw for another birth, as if the form had been changed.
+  setBirth(b: { year: number; month: number; day: number; hour: number; minute: number; lat: number; lon: number }): void;
+  // The 3D viewer, once it has loaded, and half the width the 2D canvas
+  // covers in the pendant's units: for a stage that films the chart itself.
+  viewer(): Promise<any>;
+  // The frames of the last outline to thicken, for saving (see growFrames above).
+  lastGrowFrames(): number[][][][] | null;
+  // The thickened 2D outline under the pendant: 'on' keeps it drawn even once
+  // the 3D pendant is in, 'off' never draws it, 'auto' is the usual hand-over.
+  setOutline(mode: 'auto' | 'on' | 'off'): void;
+  chartHalf(): number;
   // Start idle movement, or (null) ease the pendant back flat on the chart.
 }
 
@@ -117,6 +163,7 @@ export function initChartEngine(canvas: HTMLCanvasElement, canvas3d: HTMLCanvasE
     // Fade out old pendant + crossfade 3D back to ring
     pendantAlpha = 0;
     pendantModelData = null;
+    pouredKey = null;
     aspectAnimLines = [];
     aspectAnimDone = false;
     if (pendantViewer && shown3d) {
@@ -144,7 +191,7 @@ export function initChartEngine(canvas: HTMLCanvasElement, canvas3d: HTMLCanvasE
   function sizeCanvas() {
     const shown = canvas.clientWidth || SIZE;
     const density = Math.min(dpr, MAX_DENSITY);
-    const res = Math.min(SIZE * density, Math.ceil((shown * density * MAX_ZOOM) / 50) * 50);
+    const res = options.canvasPx || Math.min(SIZE * density, Math.ceil((shown * density * MAX_ZOOM) / 50) * 50);
     if (res === canvasRes) return false;
     canvasRes = res;
     canvas.width = res;
@@ -174,8 +221,8 @@ export function initChartEngine(canvas: HTMLCanvasElement, canvas3d: HTMLCanvasE
 
   // ── State ──────────────────────────────────────────────────
 
-  let selectedLat = urlParams.has('lat') ? parseFloat(urlParams.get('lat')!) : 38.0464;
-  let selectedLon = urlParams.has('lon') ? parseFloat(urlParams.get('lon')!) : -84.4970;
+  let selectedLat = urlParams.has('lat') ? parseFloat(urlParams.get('lat')!) : 40.6782;
+  let selectedLon = urlParams.has('lon') ? parseFloat(urlParams.get('lon')!) : -73.9442;
   let chartOpacity = 0.85;
   let filletRadius = P.filletRadius;
   let borderThickness = P.borderThickness;
@@ -187,7 +234,7 @@ export function initChartEngine(canvas: HTMLCanvasElement, canvas3d: HTMLCanvasE
   let targetState = null;
   let animStartTime = null;
   let animFrameId = null;
-  const ANIM_DURATION = 700;
+  const ANIM_DURATION = 600;
 
   let spreadT = 1;
   let spreadAnimId = null;
@@ -199,9 +246,15 @@ export function initChartEngine(canvas: HTMLCanvasElement, canvas3d: HTMLCanvasE
   let aspectAnimLines = [];
   let aspectAnimDone = false;
   let showPendantRing = false;
-  const ASPECT_LINE_DURATION = 500;
-  const ASPECT_STAGGER_INITIAL = 100;
-  const ASPECT_STAGGER_MIN = 25;
+  // The steps of the 2D drawing fade in rather than appearing at once: the
+  // bare rim when the lines begin, then the outline and its moving dots.
+  const STEP_FADE_MS = 450;
+  let ringShownAt = 0;       // when the bare rim last appeared
+  let outlineShownAt = 0;    // when the growing outline's first frame appeared
+  const fadeIn = (since) => { const x = Math.min(1, Math.max(0, (performance.now() - since) / STEP_FADE_MS)); return x * x * (3 - 2 * x); };
+  const ASPECT_LINE_DURATION = 400;
+  const ASPECT_STAGGER_INITIAL = 70;
+  const ASPECT_STAGGER_MIN = 18;
 
   let hoveredAspect = null;
   let drawnAspects = [];
@@ -371,7 +424,8 @@ export function initChartEngine(canvas: HTMLCanvasElement, canvas3d: HTMLCanvasE
       const ha = hoveredAspect;
       const name1 = PLANET_NAMES[ha.point1Key] || ha.point1Key;
       const name2 = PLANET_NAMES[ha.point2Key] || ha.point2Key;
-      tooltip.textContent = `Your ${name1} and ${name2} are in ${ha.aspectKey}`;
+      const verb = ASPECT_VERBS[ha.aspectKey] || ha.aspectKey;
+      tooltip.textContent = `${name1} ${verb} ${name2}`;
       // Layout size, not the on-screen rect: the overlay sits inside the same
       // (possibly scaled) frame as the canvas.
       const scale = canvas.offsetWidth / SIZE;
@@ -557,20 +611,23 @@ export function initChartEngine(canvas: HTMLCanvasElement, canvas3d: HTMLCanvasE
     return { ascDeg, mcDeg, planets, cusps, horoscope: h };
   }
 
-  function lerpState(from, to, t) {
+  // `sweep` (options.sweep) adds whole turns on the way: the wheel's, which
+  // the houses turn with, and each planet's own circuits of the zodiac.
+  function lerpState(from, to, t, sweep = null) {
+    const wheel = sweep ? 360 * sweep.wheel * t : 0;
     return {
-      ascDeg: lerpAngle(from.ascDeg, to.ascDeg, t),
+      ascDeg: normDeg(lerpAngle(from.ascDeg, to.ascDeg, t) + wheel),
       mcDeg: (from.mcDeg != null && to.mcDeg != null)
-        ? lerpAngle(from.mcDeg, to.mcDeg, t) : to.mcDeg,
+        ? normDeg(lerpAngle(from.mcDeg, to.mcDeg, t) + wheel) : to.mcDeg,
       planets: to.planets.map(tp => {
         const fp = from.planets.find(p => p.key === tp.key);
         if (!fp) return tp;
-        return { ...tp, deg: lerpAngle(fp.deg, tp.deg, t) };
+        return { ...tp, deg: normDeg(lerpAngle(fp.deg, tp.deg, t) + (sweep ? 360 * (sweep.turns[tp.key] || 0) * t : 0)) };
       }),
       cusps: to.cusps.map((tc, i) => {
         const fc = from.cusps[i];
         if (!fc) return tc;
-        return { ...tc, deg: lerpAngle(fc.deg, tc.deg, t) };
+        return { ...tc, deg: normDeg(lerpAngle(fc.deg, tc.deg, t) + wheel) };
       }),
       horoscope: to.horoscope,
     };
@@ -586,6 +643,20 @@ export function initChartEngine(canvas: HTMLCanvasElement, canvas3d: HTMLCanvasE
     setTimeout(() => { errorEl.style.display = 'none'; }, 5000);
   }
 
+  function horoscopeOf(b) {
+    return new Horoscope({
+      origin: new Origin({ year: b.year, month: b.month - 1, date: b.day, hour: b.hour, minute: b.minute, latitude: b.lat, longitude: b.lon }),
+      houseSystem: 'placidus',
+      zodiac: 'tropical',
+      aspectPoints: ['all'],
+      aspectTypes: ['major'],
+      language: 'en',
+    });
+  }
+
+  // The very first chart is travelling in from another sky (options.sweep).
+  let sweeping = false;
+
   function generateChart() {
     errorEl.style.display = 'none';
     if (selectedLat === null) return;
@@ -598,18 +669,7 @@ export function initChartEngine(canvas: HTMLCanvasElement, canvas3d: HTMLCanvasE
 
     let horoscope;
     try {
-      const origin = new Origin({
-        year, month: month - 1, date, hour, minute,
-        latitude: selectedLat, longitude: selectedLon,
-      });
-      horoscope = new Horoscope({
-        origin,
-        houseSystem: 'placidus',
-        zodiac: 'tropical',
-        aspectPoints: ['all'],
-        aspectTypes: ['major'],
-        language: 'en',
-      });
+      horoscope = horoscopeOf({ year, month, day: date, hour, minute, lat: selectedLat, lon: selectedLon });
     } catch (err) {
       console.error('Horoscope error:', err);
       return showError('Error calculating chart. Check inputs.');
@@ -635,13 +695,20 @@ export function initChartEngine(canvas: HTMLCanvasElement, canvas3d: HTMLCanvasE
     pendantAlpha = 0;
     _3dModelReady = false;
     pendantModelData = null;
+    pouredKey = null;
     prebuildGrowIn(newState);
 
     if (!displayState) {
-      displayState = newState;
+      if (!options.sweep) {
+        displayState = newState;
+        drawChartState(displayState);
+        startStage2();
+        return;
+      }
+      // Open on the other sky's chart, its planets and wheel only, and travel in from it.
+      displayState = { ...extractState(horoscopeOf(options.sweep.from)), horoscope: newState.horoscope };
+      sweeping = true;
       drawChartState(displayState);
-      startStage2();
-      return;
     }
 
     if (animFrameId) cancelAnimationFrame(animFrameId);
@@ -655,10 +722,10 @@ export function initChartEngine(canvas: HTMLCanvasElement, canvas3d: HTMLCanvasE
   function animStep(timestamp) {
     if (!animStartTime) animStartTime = timestamp;
     const elapsed = timestamp - animStartTime;
-    const t = Math.min(elapsed / ANIM_DURATION, 1);
+    const t = Math.min(elapsed / (sweeping ? options.sweep.ms : ANIM_DURATION), 1);
     const eased = easeInOutCubic(t);
 
-    displayState = lerpState(fromState, targetState, eased);
+    displayState = lerpState(fromState, targetState, eased, sweeping ? options.sweep : null);
     displayState.horoscope = targetState.horoscope;
     drawChartState(displayState);
 
@@ -669,6 +736,7 @@ export function initChartEngine(canvas: HTMLCanvasElement, canvas3d: HTMLCanvasE
       fromState = null;
       targetState = null;
       animFrameId = null;
+      sweeping = false;
       startStage2();
     }
   }
@@ -679,6 +747,7 @@ export function initChartEngine(canvas: HTMLCanvasElement, canvas3d: HTMLCanvasE
     spreadT = 0;
     spreadAnimStart = null;
     spreadAnimId = requestAnimationFrame(spreadStep);
+    if (options.eagerLines) startAspectAnim();
   }
 
   function spreadStep(timestamp) {
@@ -691,7 +760,7 @@ export function initChartEngine(canvas: HTMLCanvasElement, canvas3d: HTMLCanvasE
       spreadAnimId = requestAnimationFrame(spreadStep);
     } else {
       spreadAnimId = null;
-      startAspectAnim();
+      if (!options.eagerLines) startAspectAnim();
     }
   }
 
@@ -699,6 +768,7 @@ export function initChartEngine(canvas: HTMLCanvasElement, canvas3d: HTMLCanvasE
     if (aspectAnimId) cancelAnimationFrame(aspectAnimId);
     aspectAnimDone = false;
     aspectAnimStart = null;
+    if (!showPendantRing) ringShownAt = performance.now();
     showPendantRing = true;
 
     aspectAnimLines = [];
@@ -732,6 +802,7 @@ export function initChartEngine(canvas: HTMLCanvasElement, canvas3d: HTMLCanvasE
     canvas.dispatchEvent(new CustomEvent('chart-updated', {
       detail: {
         ascDeg,
+        birthYear: h.origin?.year,
         planets: displayState.planets.map(p => ({ key: p.key, deg: p.deg })),
       },
     }));
@@ -778,6 +849,7 @@ export function initChartEngine(canvas: HTMLCanvasElement, canvas3d: HTMLCanvasE
     const allDone = elapsed >= totalDuration;
 
     drawChartState(displayState);
+    if (options.pourLead && elapsed >= totalDuration - options.pourLead) pourAhead();
 
     if (!allDone) {
       aspectAnimId = requestAnimationFrame(aspectAnimStep);
@@ -902,6 +974,7 @@ export function initChartEngine(canvas: HTMLCanvasElement, canvas3d: HTMLCanvasE
   // ── URL Sync ──────────────────────────────────────────────────
 
   function syncURL() {
+    if (options.syncUrl === false) return;
     const p = new URLSearchParams();
     // Keep page-level params (theme, where they came from, dev tools).
     const cur = new URLSearchParams(window.location.search);
@@ -1032,9 +1105,10 @@ export function initChartEngine(canvas: HTMLCanvasElement, canvas3d: HTMLCanvasE
     ctx.clearRect(0, 0, SIZE, SIZE);
 
     if (showPendantRing) {
-      const outerR = PENDANT_R * 1.08; // the default 8-unit border
+      const outerR = PENDANT_R * (1 + borderThickness / 100);   // the rim as it will be made, so the outline grows in on the same circle
       const innerR = PENDANT_R;
       ctx.save();
+      ctx.globalAlpha = fadeIn(ringShownAt);
       ctx.beginPath();
       ctx.arc(CX, CY, outerR, 0, Math.PI * 2);
       ctx.arc(CX, CY, innerR, 0, Math.PI * 2, true);
@@ -1443,7 +1517,7 @@ export function initChartEngine(canvas: HTMLCanvasElement, canvas3d: HTMLCanvasE
         ctx.beginPath();
         ctx.moveTo(p1.x, p1.y);
         ctx.lineTo(p2.x, p2.y);
-        ctx.strokeStyle = style.color;
+        ctx.strokeStyle = T.aspect;
         const strong = !!focus?.lines;
         ctx.lineWidth = isHovered ? style.width + 2.5 : strong ? style.width + 0.9 : style.width;
         ctx.setLineDash(style.dash);
@@ -1474,7 +1548,7 @@ export function initChartEngine(canvas: HTMLCanvasElement, canvas3d: HTMLCanvasE
         ctx.beginPath();
         ctx.moveTo(p1.x, p1.y);
         ctx.lineTo(ex, ey);
-        ctx.strokeStyle = line.style.color;
+        ctx.strokeStyle = T.aspect;
         ctx.lineWidth = line.style.width;
         ctx.setLineDash(line.style.dash);
         ctx.globalAlpha = line.style.opacity * chartOpacity;
@@ -1559,6 +1633,10 @@ export function initChartEngine(canvas: HTMLCanvasElement, canvas3d: HTMLCanvasE
   let pendantExpansion = 0;
   const EXPANSION_STEP = 0.3;
   const EXPANSION_DURATION = 1000;   // how long the 2D outline takes to thicken
+  // It thickens fast and then settles, like the gold's flow-in: most of the width in the first third, the last sliver over the rest.
+  const GROW_CURVE = [0.25, 0.8, 0.39, 0.99];
+  // The gold sets off this long into the thickening instead of waiting for it to end. 0: the two start together.
+  const POUR_AT_MS = 0;
   let expansionAnimId = null;
   let expansionAnimStart = null;
 
@@ -1581,7 +1659,7 @@ export function initChartEngine(canvas: HTMLCanvasElement, canvas3d: HTMLCanvasE
 
       // The finished pendant's 3D build normally started with the chart's
       // lines (prebuildGrowIn); if the chart has moved since, start it now.
-      if (prepared3d?.key !== growInKey(pendantChords)) prepare3D(pendantChords);
+      if (prepared3d?.key !== growInKey(pendantChords) && pouredKey !== growInKey(pendantChords)) prepare3D(pendantChords);
 
       if (outlineStyle === 'current') startExpansionAnim();
       else startGrowIn(result.model);
@@ -1712,7 +1790,8 @@ export function initChartEngine(canvas: HTMLCanvasElement, canvas3d: HTMLCanvasE
   // Each frame is held at least this long; a slow build just holds longer.
   const GROW_STEPS = [0.08, 0.16, 0.25, 0.35, 0.46, 0.58, 0.7, 0.82, 0.92, 1];
   // The grow-in runs at twice the frame rate over half the time.
-  const GROW_IN_STEPS = Array.from({ length: 20 }, (_, i) => (i + 1) / 20);
+  const GROW_IN_COUNT = options.growSteps || 20;
+  const GROW_IN_STEPS = Array.from({ length: GROW_IN_COUNT }, (_, i) => (i + 1) / GROW_IN_COUNT);
 
   let growInId = null;
 
@@ -1726,9 +1805,11 @@ export function initChartEngine(canvas: HTMLCanvasElement, canvas3d: HTMLCanvasE
   }
 
   function buildGrowInFrames(chords) {
+    const baked = options.growFrames?.();
+    if (baked?.length) return { key: growInKey(chords), frames: baked, job: null, steps: baked.map((_, i) => (i + 1) / baked.length) };
     const frames = [];
     const job = requestOutlineFrames(GROW_IN_STEPS.map(sc => grownParams(chords, sc)), (i, loops) => { frames[i] = loops; });
-    return { key: growInKey(chords), frames, job };
+    return { key: growInKey(chords), frames, job, steps: GROW_IN_STEPS };
   }
 
   function prebuildGrowIn(state) {
@@ -1743,43 +1824,53 @@ export function initChartEngine(canvas: HTMLCanvasElement, canvas3d: HTMLCanvasE
     } catch {}
   }
 
+  let grownFrames = null;    // the frames of the outline now thickening, or last to
+  let finalLoops = null;     // the finished pendant's own outline, if its 3D build landed while the 2D one was still thickening
+
   function stopGrowIn() {
+    finalLoops = null;
     if (growInId) { cancelAnimationFrame(growInId); growInId = null; cancelOutlineFrames(); perf.end('outline'); }
   }
 
   function startGrowIn(finalModel) {
-    stopGrowIn();
     const chords = pendantChords;
+    const ahead3d = pouredKey === growInKey(chords);   // the gold set off before this outline did (pourAhead)
+    const loops = ahead3d ? finalLoops : null;
+    stopGrowIn();
+    finalLoops = loops;
     // The frames started ahead, unless the chart or its settings have moved since.
-    const ahead = growInAhead && growInAhead.key === growInKey(chords) && growInAhead.job === framesJob ? growInAhead : buildGrowInFrames(chords);
+    const ahead = growInAhead && growInAhead.key === growInKey(chords) && (!growInAhead.job || growInAhead.job === framesJob) ? growInAhead : buildGrowInFrames(chords);
     growInAhead = null;
-    const frames = ahead.frames;
-    const last = GROW_IN_STEPS.length - 1;
-    const hold = EXPANSION_DURATION / GROW_IN_STEPS.length;
+    const frames = grownFrames = ahead.frames, steps = ahead.steps;
+    const last = steps.length - 1;
     let shown = -1;
     let start = 0;
+    let poured = ahead3d;
     perf.begin('outline', EXPANSION_DURATION);
     const tick = (now) => {
       if (pendantChords !== chords) { growInId = null; perf.end('outline'); return; }
       if (!start && frames[0]) start = now;
       if (start) {
         // The frame the clock has reached, or the newest one built so far.
-        let want = Math.min(last, Math.floor((now - start) / hold));
+        let want = Math.min(last, Math.floor(cubicBezier(GROW_CURVE, (now - start) / EXPANSION_DURATION) * steps.length));
         while (want > shown && !frames[want]) want--;
         if (want > shown) {
+          if (shown < 0) outlineShownAt = now;
           shown = want;
-          pendantExpansion = lineThickness * GROW_IN_STEPS[shown];
+          pendantExpansion = lineThickness * steps[shown];
           pendantModelData = { model: finalModel, r: 100, chords, expansion: pendantExpansion, loops: frames[shown] };
           if (displayState) drawChartState(displayState);
         }
+        if (!poured && now - start >= POUR_AT_MS) { poured = true; perf.begin('wait'); start3DTransition(); }
       }
       if (shown < last) {
         growInId = requestAnimationFrame(tick);
       } else {
         growInId = null;
         perf.end('outline');
-        perf.begin('wait');
-        start3DTransition();
+        if (finalLoops) { applyPreviewLoops(finalLoops); finalLoops = null; }
+        canvas.dispatchEvent(new CustomEvent('outline-grown'));
+        if (!poured) { perf.begin('wait'); start3DTransition(); }
       }
     };
     growInId = requestAnimationFrame(tick);
@@ -1890,6 +1981,7 @@ export function initChartEngine(canvas: HTMLCanvasElement, canvas3d: HTMLCanvasE
   // drawn underneath it, so the metal arrives over the drawing.
   let flowedIn = false;
   let flowedInAt = 0;
+  let outlineMode: 'auto' | 'on' | 'off' = 'auto';
   const OUTLINE_FADE_MS = 250;
 
   function _startDotAnim() {
@@ -1934,6 +2026,7 @@ export function initChartEngine(canvas: HTMLCanvasElement, canvas3d: HTMLCanvasE
     if (!pendantModelData || pendantAlpha <= 0) { _stopDotAnim(); return; }
     // Lines view: just the chart, no pendant fill or loading dots.
     if (focus?.lines && !growth) { _stopDotAnim(); return; }
+    if (outlineMode === 'off' && !growth) { _stopDotAnim(); return; }
     const { model, r } = pendantModelData;
     // Scale is fixed by FIT_R so the r=100 circle always lines up with the
     // chart; a wider rim just draws larger.
@@ -1967,7 +2060,7 @@ export function initChartEngine(canvas: HTMLCanvasElement, canvas3d: HTMLCanvasE
     // Once the 3D model is fully in, the dot grid and outline give way to a
     // solid background (unless orbited off top-down, where the backdrop no
     // longer lines up). They cross-fade over a moment rather than switching.
-    const solid = _3dModelReady && flowedIn && !growth?.loops ? Math.min(1, (performance.now() - flowedInAt) / OUTLINE_FADE_MS) : 0;
+    const solid = outlineMode !== 'on' && _3dModelReady && flowedIn && !growth?.loops ? Math.min(1, (performance.now() - flowedInAt) / OUTLINE_FADE_MS) : 0;
     if (solid > 0) {
       ctx.globalAlpha = pendantAlpha * solid;
       ctx.fillStyle = T.paper;
@@ -1979,7 +2072,7 @@ export function initChartEngine(canvas: HTMLCanvasElement, canvas3d: HTMLCanvasE
         return;
       }
     }
-    const detail = pendantAlpha * (1 - solid);
+    const detail = pendantAlpha * (1 - solid) * fadeIn(outlineShownAt);
 
     const dotSpacing = 6.0 / scale;
     const dotSize = 1.4 / scale;
@@ -2432,8 +2525,9 @@ export function initChartEngine(canvas: HTMLCanvasElement, canvas3d: HTMLCanvasE
   // lines are still drawing in. `key` says which pendant and settings it
   // was built for.
   let prepared3d = null;
+  let prepared3dFor = null;   // the key of the last pendant prepared: the chart now being presented
   function prepare3D(chords) {
-    const key = growInKey(chords);
+    const key = prepared3dFor = growInKey(chords);
     const ready = ensureViewer()
       .then(() => (prepared3d?.key === key ? requestPreview({ ...outlineParams(chords, false), circleRadius: 100 }) : null))
       .then((res) => res && { res, sdf: pendantViewer.traced.prepare(res.mesh, tracedInfo(res.mesh)) })
@@ -2441,19 +2535,39 @@ export function initChartEngine(canvas: HTMLCanvasElement, canvas3d: HTMLCanvasE
     prepared3d = { key, ready };
   }
 
-  async function start3DTransition() {
-    if (!pendantModelData?.model) return;
+  // The gold may set off a little before its outline starts to thicken
+  // (options.pourLead), but only with a pendant already built: nothing is
+  // on the 2D canvas yet to build one from.
+  let pouredKey = null;      // the pendant (growInKey) whose gold has set off ahead of its outline
+  function pourAhead() {
+    const key = prepared3d?.key;
+    if (!key || pouredKey === key) return;
+    pouredKey = key;
+    start3DTransition(key);
+  }
+
+  // `aheadKey`: called before the outline exists, for the pendant prepared under that key.
+  async function start3DTransition(aheadKey = null) {
+    if (!aheadKey && !pendantModelData?.model) return;
     _3dModelReady = false;
     const gen = ++previewGen;
-    const data = pendantModelData;
+    // The outline may still be thickening, replacing pendantModelData each frame: the key says whether it is still this pendant.
+    const key = aheadKey || growInKey(pendantChords);
+    const still = () => (pendantModelData ? growInKey(pendantChords) === key : prepared3dFor === key);
     const version = paramsVersion;
     try {
       await ensureViewer();
       lastBuildWasDraft = false;
-      const early = prepared3d && prepared3d.key === growInKey(data.chords) ? await prepared3d.ready : null;
-      prepared3d = null;
+      const early = prepared3d && prepared3d.key === key ? await prepared3d.ready : null;
+      if (prepared3d?.key === key) prepared3d = null;
+      if (aheadKey && !early) {
+        // Nothing was ready after all: leave it to the outline, which may already be thickening.
+        pouredKey = null;
+        if (pendantModelData?.model && still()) start3DTransition();
+        return;
+      }
       const res = early?.res || await requestPreview(previewParams(false));
-      if (!res || gen !== previewGen || data !== pendantModelData) return;
+      if (!res || gen !== previewGen || !still()) { if (aheadKey) pouredKey = null; return; }
 
       if (!shown3d) {
         update3DCamera();
@@ -2479,7 +2593,7 @@ export function initChartEngine(canvas: HTMLCanvasElement, canvas3d: HTMLCanvasE
         if (displayState) drawChartState(displayState);   // the dot loop keeps redrawing until the outline has faded
       };
       pendantViewer.traced.reveal(res.mesh, tracedInfo(res.mesh), undefined, early?.sdf);
-      applyPreviewLoops(res.loops);
+      if (growInId || !pendantModelData) finalLoops = res.loops; else applyPreviewLoops(res.loops);   // not over an outline that is still thickening, or yet to start
       _3dModelReady = true;
       if (displayState) drawChartState(displayState);
       // Settings moved while this was building.
@@ -2493,12 +2607,28 @@ export function initChartEngine(canvas: HTMLCanvasElement, canvas3d: HTMLCanvasE
 
   lastViewScale = viewScale();
 
+  if (options.birth) placeBirth(options.birth);
   generateChart();
 
   // ── Cleanup ────────────────────────────────────────────────
 
 
-  return { destroy, setParams, setFocus };
+  return { destroy, setParams, setFocus, setBirth, viewer: () => ensureViewer().then(() => pendantViewer), chartHalf: compute3DHalf, lastGrowFrames: () => grownFrames,
+    setOutline: (mode) => { outlineMode = mode; if (displayState) drawChartState(displayState); } };
+
+  function placeBirth(b) {
+    const set = (id, v) => { (document.getElementById(id) as HTMLSelectElement).value = String(v); };
+    set('birth-year', b.year); set('birth-month', b.month);
+    updateDayMax();
+    set('birth-day', b.day); set('birth-hour', b.hour); set('birth-minute', b.minute);
+    selectedLat = b.lat; selectedLon = b.lon;
+  }
+
+  function setBirth(b) {
+    placeBirth(b);
+    generateChart();
+    syncURL();
+  }
 
   function destroy() {
     if (animFrameId) cancelAnimationFrame(animFrameId);

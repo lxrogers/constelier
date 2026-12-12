@@ -1,0 +1,9 @@
+.celestial-natal { background: #f6f3ed; color: #322f29; min-height: 100svh; }
+.celestial-natal h1 { font: normal 30px/1.12 Georgia, serif; margin: 0; }
+@media (max-width: 760px) {
+  .celestial-natal { display: flex; flex-direction: column; height: auto; overflow: visible; padding: 14px; gap: 12px; }
+  .celestial-natal .b3-main { order: -1; min-height: 0; width: 100%; }
+  .celestial-natal .b3-controls { width: 100%; min-width: 0; overflow: visible; }
+}
+.celestial-natal .b3-layer:first-child { z-index: 1; }
+.celestial-natal .b3-layer:last-child { z-index: 2; }
